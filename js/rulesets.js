@@ -75,5 +75,89 @@ export function setupRuleset(rulesetId, game, rng) {
   } else if (rulesetId === 'chinese') {
     // Set round wind to east for Chinese ruleset
     game.meta.roundWind = 'east';
+    game.meta.dragonCounts = {};
   }
+}
+
+export function onPairRemoved(rulesetId, game, a, b) {
+  // Initialize bonusScore if not present
+  if (game.bonusScore === undefined) {
+    game.bonusScore = 0;
+  }
+  
+  let bonus = 0;
+  const events = [];
+  
+  if (rulesetId === 'riichi') {
+    if (a.face === game.meta.dora || b.face === game.meta.dora) {
+      bonus += 50;
+      events.push('Dora pair');
+    }
+    
+    if (a.red) {
+      bonus += 100;
+      events.push('Red five');
+    }
+    
+    if (b.red) {
+      bonus += 100;
+      events.push('Red five');
+    }
+  } else if (rulesetId === 'chinese') {
+    const isFlower = a.face.startsWith('flower-') || b.face.startsWith('flower-');
+    const isSeason = a.face.startsWith('season-') || b.face.startsWith('season-');
+    
+    if (isFlower) {
+      bonus += 20;
+      events.push('Flower pair');
+    }
+    
+    if (isSeason) {
+      bonus += 20;
+      events.push('Season pair');
+    }
+    
+    const isWindEast = (a.face === 'wind-east' || b.face === 'wind-east');
+    
+    if (isWindEast) {
+      bonus += 40;
+      events.push('Round wind');
+    }
+    
+    // Track dragon counts
+    const dragonFaces = ['dragon-red', 'dragon-green', 'dragon-white'];
+    
+    for (const face of [a.face, b.face]) {
+      if (dragonFaces.includes(face)) {
+        if (!game.meta.dragonCounts[face]) {
+          game.meta.dragonCounts[face] = 0;
+        }
+        game.meta.dragonCounts[face] += 2;
+        
+        if (game.meta.dragonCounts[face] === 4) {
+          bonus += 120;
+          events.push('Dragon set');
+        }
+      }
+    }
+  } else if (rulesetId === 'american') {
+    const isFlower = a.face.startsWith('flower-') || b.face.startsWith('flower-');
+    
+    if (isFlower) {
+      bonus += 20;
+      events.push('Flower pair');
+    }
+    
+    // Store removed faces for card evaluation
+    if (!game.meta.removedFaces) {
+      game.meta.removedFaces = [];
+    }
+    
+    game.meta.removedFaces.push(a.face);
+    game.meta.removedFaces.push(b.face);
+  }
+  
+  game.bonusScore += bonus;
+  
+  return { bonus, events };
 }
