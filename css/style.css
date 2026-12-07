@@ -91,6 +91,56 @@ body {
   opacity: 1;
 }
 
+.overlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.8);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  animation: fadeIn 200ms ease forwards;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.card {
+  background-color: var(--panel);
+  border-radius: 16px;
+  padding: 24px;
+  width: 90%;
+  max-width: 500px;
+  text-align: center;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+}
+
+.card h2 {
+  margin-top: 0;
+  margin-bottom: 16px;
+  color: var(--accent);
+}
+
+.card p {
+  margin: 8px 0;
+  font-size: 16px;
+}
+
+.breakdown {
+  margin: 16px 0;
+  text-align: left;
+}
+
+.breakdown p {
+  margin: 4px 0;
+}
+
+.buttons {
+  margin-top: 24px;
+}
+
 /* Safe area insets */
 body {
   padding-top: env(safe-area-inset-top);
