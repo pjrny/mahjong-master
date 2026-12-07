@@ -1,0 +1,50 @@
+.board {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.tile {
+  position: absolute;
+  background: var(--tile);
+  border-bottom: 3px solid var(--tile-edge);
+  border-radius: 6px;
+  color: var(--dark-text);
+  font-weight: bold;
+  text-align: center;
+  line-height: 1;
+  touch-action: manipulation;
+  font-size: 12px; /* Will be overridden by JS */
+}
+
+.tile.free {
+  /* Free tiles are rendered normally */
+}
+
+.tile.selected {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.tile.hint {
+  animation: pulse 1s infinite;
+}
+
+@keyframes pulse {
+  0% { opacity: 1; }
+  50% { opacity: 0.7; }
+  100% { opacity: 1; }
+}
+
+.tile.blocked {
+  opacity: 0.75;
+}
+
+.tile.removing {
+  animation: removing 150ms forwards;
+}
+
+@keyframes removing {
+  0% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(0); opacity: 0; }
+}
