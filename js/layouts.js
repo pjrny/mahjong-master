@@ -4,6 +4,24 @@ export const LAYOUTS = [
     name: 'Turtle',
     level: 'normal',
     positions: buildTurtleLayout()
+  },
+  {
+    id: 'easy-rows',
+    name: 'Easy Rows',
+    level: 'easy',
+    positions: buildEasyRowsLayout()
+  },
+  {
+    id: 'pyramid',
+    name: 'Pyramid',
+    level: 'easy',
+    positions: buildPyramidLayout()
+  },
+  {
+    id: 'fortress',
+    name: 'Fortress',
+    level: 'hard',
+    positions: buildFortressLayout()
   }
 ];
 
@@ -61,6 +79,146 @@ function buildTurtleLayout() {
   positions.push({ x: 22, y: 14, z: 4 });
   
   return positions;
+}
+
+export function getLayout(id) {
+  return LAYOUTS.find(layout => layout.id === id) || LAYOUTS[0];
+}
+
+function buildEasyRowsLayout() {
+  const positions = [];
+  
+  // Helper function to add rows at a specific z level
+  function rows(z, spans) {
+    for (const [row, colStart, colEnd] of spans) {
+      for (let col = colStart; col <= colEnd; col++) {
+        positions.push({ x: 2 * col, y: 2 * row, z });
+      }
+    }
+  }
+  
+  // z0 only, 5 rows x 8 columns (cols 0..7) = 40 tiles
+  rows(0, [
+    [0, 0, 7],
+    [1, 0, 7],
+    [2, 0, 7],
+    [3, 0, 7],
+    [4, 0, 7]
+  ]);
+  
+  return positions;
+}
+
+function buildPyramidLayout() {
+  const positions = [];
+  
+  // Helper function to add rows at a specific z level
+  function rows(z, spans) {
+    for (const [row, colStart, colEnd] of spans) {
+      for (let col = colStart; col <= colEnd; col++) {
+        positions.push({ x: 2 * col, y: 2 * row, z });
+      }
+    }
+  }
+  
+  // z0 rows 0..3 columns 0..7 (32)
+  rows(0, [
+    [0, 0, 7],
+    [1, 0, 7],
+    [2, 0, 7],
+    [3, 0, 7]
+  ]);
+  
+  // z1 rows 1..2 columns 2..5 (8)
+  rows(1, [
+    [1, 2, 5],
+    [2, 2, 5]
+  ]);
+  
+  // z2 row 1.5 i.e. y=3, columns 3..4 i.e. x=6 and x=8 (2)
+  positions.push({ x: 6, y: 3, z: 2 });
+  positions.push({ x: 8, y: 3, z: 2 });
+  
+  return positions;
+}
+
+function buildFortressLayout() {
+  const positions = [];
+  
+  // Helper function to add rows at a specific z level
+  function rows(z, spans) {
+    for (const [row, colStart, colEnd] of spans) {
+      for (let col = colStart; col <= colEnd; col++) {
+        positions.push({ x: 2 * col, y: 2 * row, z });
+      }
+    }
+  }
+  
+  // z0 rows 0..6, columns 0..9, skipping the inner hole rows 2..4 columns 3..6 (70-12 = 58 tiles)
+  for (let row = 0; row <= 6; row++) {
+    for (let col = 0; col <= 9; col++) {
+      // Skip the inner hole
+      if (row >= 2 && row <= 4 && col >= 3 && col <= 6) {
+        continue;
+      }
+      positions.push({ x: 2 * col, y: 2 * row, z: 0 });
+    }
+  }
+  
+  // z1 rows 1..5, columns 1..8, skipping the same hole (40-12 = 28 tiles)
+  for (let row = 1; row <= 5; row++) {
+    for (let col = 1; col <= 8; col++) {
+      // Skip the inner hole
+      if (row >= 2 && row <= 4 && col >= 3 && col <= 6) {
+        continue;
+      }
+      positions.push({ x: 2 * col, y: 2 * row, z: 1 });
+    }
+  }
+  
+  return positions;
+}
+
+export function isLayoutValid(positions) {
+  // Check if count is even
+  if (positions.length % 2 !== 0) {
+    return false;
+  }
+  
+  // Check for duplicate (x,y,z)
+  const seen = new Set();
+  for (const pos of positions) {
+    const key = `${pos.x},${pos.y},${pos.z}`;
+    if (seen.has(key)) {
+      return false;
+    }
+    seen.add(key);
+  }
+  
+  // For each tile with z > 0, check that at least one tile at z-1 is within |dx|<2 and |dy|<2
+  for (const pos of positions) {
+    if (pos.z <= 0) continue;
+    
+    const prevZ = pos.z - 1;
+    let found = false;
+    
+    for (const otherPos of positions) {
+      if (otherPos.z === prevZ) {
+        const dx = Math.abs(pos.x - otherPos.x);
+        const dy = Math.abs(pos.y - otherPos.y);
+        if (dx < 2 && dy < 2) {
+          found = true;
+          break;
+        }
+      }
+    }
+    
+    if (!found) {
+      return false;
+    }
+  }
+  
+  return true;
 }
 
 export function getLayout(id) {
