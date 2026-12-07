@@ -238,3 +238,34 @@ body {
 .no-anim .xpbar > .xpfill {
   transition: none !important;
 }
+
+.statgrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.statcard {
+  background-color: var(--panel);
+  border-radius: 16px;
+  padding: 16px;
+  text-align: center;
+}
+
+.statcard h2 {
+  margin-top: 0;
+  margin-bottom: 12px;
+  color: var(--accent);
+}
+
+.statcard p {
+  margin: 4px 0;
+  font-size: 14px;
+}
+
+@media (max-width: 500px) {
+  .statgrid {
+    grid-template-columns: 1fr;
+  }
+}
