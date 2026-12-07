@@ -1,4 +1,5 @@
 import { showScreen, el, toast, clear, goHome } from './ui.js';
+import { playNew } from './play.js';
 
 document.addEventListener('DOMContentLoaded', () => {
   const homeMenu = document.getElementById('home-menu');
@@ -15,7 +16,13 @@ document.addEventListener('DOMContentLoaded', () => {
   menuItems.forEach(item => {
     const button = el('button', { 
       class: 'btn',
-      onclick: () => showScreen(item.id)
+      onclick: () => {
+        if (item.id === 'game') {
+          playNew();
+        } else {
+          showScreen(item.id);
+        }
+      }
     }, item.label);
     
     homeMenu.appendChild(button);
