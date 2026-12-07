@@ -1,0 +1,19 @@
+read:
+  - CONVENTIONS.md
+  - SPEC.md
+auto-commits: true
+dirty-commits: true
+map-tokens: 2048
+yes-always: true
+analytics-disable: true
+notifications: false
+gui: false
+gitignore: false
+check-update: false
+show-release-notes: false
+suggest-shell-commands: false
+detect-urls: false
+pretty: false
+stream: false
+timeout: 3000
+auto-lint: false
