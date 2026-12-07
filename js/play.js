@@ -1,7 +1,8 @@
 import { loadState, updateState } from './storage.js';
 import { startGame } from './game-screen.js';
-import { showScreen } from './ui.js';
+import { showScreen, toast } from './ui.js';
 import { getLayout } from './layouts.js';
+import { addXp, xpForResult } from './progress.js';
 
 export function playNew(options = {}) {
   const state = loadState();
@@ -35,6 +36,13 @@ export function playNew(options = {}) {
     customMap: settings.customMaps[rulesetId],
     onFinish: (result) => {
       if (result.seconds > 0) { // Only update stats if the game was actually played
+        const xpGain = xpForResult({won: result.won, baseScore: result.base, mode: 'play'});
+        const xpResult = addXp(xpGain);
+        
+        if (xpResult.rankedUp) {
+          toast(`Rank up: ${xpResult.rank}!`);
+        }
+        
         updateState((state) => {
           const variation = rulesetId;
           const stats = state.stats[variation];
@@ -60,6 +68,9 @@ export function playNew(options = {}) {
       
       // Show results screen
       showScreen('screen-results');
+      
+      // Dispatch event to refresh home screen
+      document.dispatchEvent(new CustomEvent('mm:home'));
     }
   });
 }
