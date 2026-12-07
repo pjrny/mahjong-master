@@ -1,0 +1,100 @@
+:root {
+  --bg: #121212;
+  --panel: #1e1e1e;
+  --accent: #d4af37;
+  --text: #f5f5f5;
+  --tile: #f7f1dc;
+  --tile-edge: #2e7d52;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.screen[hidden] {
+  display: none;
+}
+
+.btn {
+  min-height: 56px;
+  border-radius: 16px;
+  width: 100%;
+  padding: 12px 16px;
+  background-color: var(--panel);
+  color: var(--text);
+  border: 2px solid transparent;
+  font-size: 16px;
+  font-weight: 500;
+  text-align: center;
+  cursor: pointer;
+  margin-bottom: 12px;
+  transition: all 0.2s ease;
+}
+
+.btn:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.btn.primary {
+  background-color: var(--accent);
+  color: var(--bg);
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: 16px;
+  background-color: var(--panel);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 10;
+}
+
+.no-anim * {
+  transition: none !important;
+  animation: none !important;
+}
+
+#toast {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: var(--panel);
+  color: var(--text);
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-size: 14px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+  z-index: 100;
+}
+
+#toast.show {
+  opacity: 1;
+}
+
+/* Safe area insets */
+body {
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
