@@ -67,9 +67,89 @@ export const CARDS = {
   }
 };
 
+import { suitOf } from './tiles.js';
+
 export function cardList(kind) {
   if (kind === undefined) {
     return Object.values(CARDS);
   }
   return Object.values(CARDS).filter(card => card.kind === kind);
+}
+
+export function evaluateCard(cardId, game) {
+  const card = CARDS[cardId];
+  if (!card) {
+    return { points: 0, completed: [] };
+  }
+
+  const results = [];
+  let points = 0;
+
+  for (const objective of card.objectives) {
+    let met = false;
+    
+    switch (objective.type) {
+      case 'pairsOfFace': {
+        const face = objective.params.face;
+        const count = objective.params.count;
+        const removedCount = (game.meta?.removedFaces || []).filter(f => f === face).length;
+        if (removedCount >= count) {
+          met = true;
+        }
+        break;
+      }
+      
+      case 'pairsOfSuit': {
+        const suit = objective.params.suit;
+        const count = objective.params.count;
+        const removedCount = (game.meta?.removedFaces || []).filter(f => suitOf(f) === suit).length;
+        if (removedCount >= count) {
+          met = true;
+        }
+        break;
+      }
+      
+      case 'pairsOfGroup': {
+        const group = objective.params.group;
+        const count = objective.params.count;
+        const removedCount = (game.meta?.removedFaces || []).filter(f => suitOf(f) === group).length;
+        if (removedCount >= count) {
+          met = true;
+        }
+        break;
+      }
+      
+      case 'clearSuit': {
+        const suit = objective.params.suit;
+        const allTiles = game.tiles || [];
+        const suitTiles = allTiles.filter(tile => !tile.removed && suitOf(tile.face) === suit);
+        if (suitTiles.length === 0) {
+          met = true;
+        }
+        break;
+      }
+      
+      case 'noHints': {
+        if (game.hintsUsed === 0 && game.finishedSeconds !== undefined) {
+          met = true;
+        }
+        break;
+      }
+      
+      case 'finishUnder': {
+        const seconds = objective.params.seconds;
+        if (game.finishedSeconds !== undefined && game.finishedSeconds <= seconds) {
+          met = true;
+        }
+        break;
+      }
+    }
+    
+    if (met) {
+      points += objective.points * objective.multiplier;
+      results.push(objective.id);
+    }
+  }
+
+  return { points, completed: results };
 }
