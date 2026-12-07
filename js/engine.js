@@ -100,6 +100,108 @@ export function undo(game) {
   return null;
 }
 
+export function findHint(game) {
+  const free = freeTiles(game);
+  const pairs = [];
+  
+  // Find all pairs of free tiles that can match
+  for (let i = 0; i < free.length; i++) {
+    for (let j = i + 1; j < free.length; j++) {
+      if (canMatch(game, free[i], free[j])) {
+        pairs.push([free[i], free[j]]);
+      }
+    }
+  }
+  
+  if (pairs.length === 0) {
+    return null;
+  }
+  
+  // For easy difficulty, prefer pairs that don't leave the board with fewer than 2 matching pairs
+  if (game.difficulty === 'easy') {
+    for (const [a, b] of pairs) {
+      // Temporarily remove the pair
+      a.removed = true;
+      b.removed = true;
+      
+      const remainingFree = freeTiles(game);
+      let matchingPairs = 0;
+      
+      // Count how many matching pairs are left
+      for (let i = 0; i < remainingFree.length; i++) {
+        for (let j = i + 1; j < remainingFree.length; j++) {
+          if (canMatch(game, remainingFree[i], remainingFree[j])) {
+            matchingPairs++;
+          }
+        }
+      }
+      
+      // Restore the tiles
+      a.removed = false;
+      b.removed = false;
+      
+      // If this pair leaves at least 2 matching pairs, prefer it
+      if (matchingPairs >= 2) {
+        return [a, b];
+      }
+    }
+  }
+  
+  // Return the first valid pair
+  return pairs[0];
+}
+
+export function getStatus(game) {
+  if (remainingCount(game) === 0) {
+    return 'won';
+  }
+  
+  if (findHint(game) === null) {
+    return 'stuck';
+  }
+  
+  return 'playing';
+}
+
+export function shuffleRemaining(game, rng) {
+  // Collect non-removed tiles' positions and faces
+  const remainingTiles = game.tiles.filter(tile => !tile.removed);
+  const positions = remainingTiles.map(tile => ({ x: tile.x, y: tile.y, z: tile.z }));
+  const pool = remainingTiles.map(tile => ({ face: tile.face, red: tile.red }));
+  
+  // Generate a new deal
+  const newTiles = generateDeal(positions, pool, rng);
+  
+  // Replace the remaining tiles' face/red fields in place
+  for (let i = 0; i < remainingTiles.length; i++) {
+    remainingTiles[i].face = newTiles[i].face;
+    remainingTiles[i].red = newTiles[i].red;
+  }
+  
+  // Clear history and increment shuffles
+  game.history = [];
+  game.shuffles++;
+}
+
+export function hintsAllowed(game) {
+  switch (game.difficulty) {
+    case 'easy':
+      return Infinity;
+    case 'normal':
+      return 5;
+    case 'hard':
+      return 2;
+    case 'expert':
+      return 0;
+    default:
+      return 0;
+  }
+}
+
+export function undoAllowed(game) {
+  return game.difficulty !== 'expert';
+}
+
 export function remainingCount(game) {
   return game.tiles.filter(tile => !tile.removed).length;
 }
