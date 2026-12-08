@@ -12,6 +12,23 @@ export function refreshHome() {
   const homeScreen = document.getElementById('screen-home');
   const homeMenu = document.getElementById('home-menu');
   
+  // Add home hero image once at the top
+  if (!homeScreen.querySelector('.home-hero')) {
+    const heroImg = el('img', { 
+      class: 'home-hero',
+      src: './assets/ui/home-hero.svg', 
+      alt: '',
+      'aria-hidden': 'true'
+    });
+    // Apply inline styles for the hero image
+    heroImg.style.maxWidth = '320px';
+    heroImg.style.width = '100%';
+    heroImg.style.display = 'block';
+    heroImg.style.margin = 'auto';
+    
+    homeScreen.insertBefore(heroImg, homeMenu);
+  }
+  
   // Clear existing content
   clear(homeMenu);
   

@@ -29,7 +29,30 @@ export function initSettings() {
     Object.values(RULESETS).forEach(ruleset => {
       const button = document.createElement('button');
       button.className = `btn ${state.settings.variation === ruleset.id ? 'selected' : ''}`;
-      button.textContent = ruleset.name;
+      
+      // Create container for image and text
+      const contentContainer = document.createElement('div');
+      contentContainer.style.display = 'flex';
+      contentContainer.style.alignItems = 'center';
+      contentContainer.style.gap = '8px';
+      
+      // Add variation art image
+      const img = document.createElement('img');
+      img.className = 'variation-art';
+      img.src = `./assets/ui/variation-${ruleset.id}.svg`;
+      img.alt = '';
+      img.setAttribute('aria-hidden', 'true');
+      img.style.width = '120px';
+      img.style.height = '80px';
+      img.style.objectFit = 'contain';
+      
+      // Add text content
+      const text = document.createTextNode(ruleset.name);
+      
+      contentContainer.appendChild(img);
+      contentContainer.appendChild(text);
+      button.appendChild(contentContainer);
+      
       button.onclick = () => {
         updateState(s => {
           s.settings.variation = ruleset.id;
