@@ -4,6 +4,7 @@ import { startGame } from './game-screen.js';
 import { showResults } from './results.js';
 import { xpForResult } from './progress.js';
 import { addXp } from './progress.js';
+import { icon } from './ui.js';
 
 export function todaySeed() {
   const today = new Date();
@@ -39,8 +40,19 @@ export function initDaily() {
   completedEl.textContent = isCompleted ? 'Completed' : 'Not completed';
   dailyScreen.appendChild(completedEl);
   
+  if (!isCompleted) {
+    const emptyArt = document.createElement('img');
+    emptyArt.className = 'empty-art';
+    emptyArt.src = './assets/ui/empty-no-daily.svg';
+    emptyArt.alt = '';
+    emptyArt.setAttribute('aria-hidden', 'true');
+    dailyScreen.appendChild(emptyArt);
+  }
+  
   const streakEl = document.createElement('p');
-  streakEl.textContent = `Current streak: ${state.daily.streak || 0}`;
+  streakEl.className = 'streak';
+  streakEl.appendChild(icon('icon-streak'));
+  streakEl.appendChild(document.createTextNode(`${state.daily.streak || 0} day streak`));
   dailyScreen.appendChild(streakEl);
   
   const playBtn = document.createElement('button');
