@@ -1,16 +1,18 @@
-# Task 37: palette-tile-states
-Files: css/style.css, css/board.css
-Context: index.html
+# Task 37: palette
+Files: css/style.css
+Context: ASSET-BRIEF.md, ASSETS.md
 
-Switch the app from the dark theme to Oscar's cream palette and add the tile state styles.
-css/style.css: in :root ADD the palette variables from ASSETS.md (--cream #FFF8E7, --paper #FDF2D5, --jade #0F7A5A, --jade-dark #0A5C44, --gold #E2A92B, --gold-light #F5D67A, --ink #1A1A1A, --ink-soft #4A4A4A, --red #C93A2E, --blue #2A6CB6, --tile-face #FFFDF5). Then point the existing variables at them so nothing breaks: --bg: var(--cream); --panel: var(--paper); --accent: var(--gold); --text: var(--ink); --tile: var(--tile-face); --tile-edge: #D9CFAF. Body background cream, text ink, font-family system-ui, -apple-system, "Segoe UI", Roboto, sans-serif. Header/.topbar and .btn.primary: background jade-dark, white text. .btn: paper background, ink text, 1px border #D9CFAF, min-height 56px. Selected option (.selected) uses gold border. Cards/overlays: paper background, ink text.
-css/board.css: .tile face var(--tile-face), border 1px solid #D9CFAF, border-radius 10px, box-shadow 0 2px 4px rgba(0,0,0,.15) (no baked shadows). .tile.selected: 2px solid var(--gold) border, transform translateY(-2px) scale(1.04). .tile.blocked: opacity .4, filter grayscale(20%), cursor default. .tile.hint: gold box-shadow pulse keyframes, 1s loop; add .board.no-hints .tile.hint { animation:none; box-shadow:none } for Expert. .tile.removing / matched: scale 1 to .95 and opacity 1 to 0, 180ms. Add the reduced-motion rule at the end of css/style.css: @media (prefers-reduced-motion: reduce) { * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }.
-Keep all existing selectors that other modules rely on.
+Apply Oscar's palette across css/style.css (brief: Palette and Type).
+1. In :root ADD: --cream #FFF8E7; --paper #FDF2D5; --jade #0F7A5A; --jade-dark #0A5C44; --gold #E2A92B; --gold-light #F5D67A; --ink #1A1A1A; --ink-soft #4A4A4A; --red #C93A2E; --blue #2A6CB6; --tile-face #FFFDF5.
+2. Repoint the existing variables: --bg: var(--cream); --panel: var(--paper); --accent: var(--gold); --text: var(--ink); --tile: var(--tile-face); --tile-edge: #D9CFAF.
+3. Replace ad-hoc colors in this file with palette variables: rgba(255,255,255,0.1) borders -> a light ink border (e.g. rgba(26,26,26,.12)); overlay rgba(0,0,0,0.8) -> rgba(26,26,26,.55); dark card shadows -> soft shadow 0 8px 32px rgba(26,26,26,.18); rgba(255,255,255,0.3) -> var(--paper). No new core colors.
+4. Body: background cream, text ink, font-family system-ui, -apple-system, "Segoe UI", Roboto, sans-serif.
+5. .topbar/header and .btn.primary: background var(--jade-dark), white text. .btn: background var(--paper), ink text, 1px border #D9CFAF, min-height 56px. .selected: gold border. Cards and overlays: paper background, ink text.
+Keep every existing selector (other modules rely on them).
 
 Acceptance criteria:
-- Palette variables exist and existing --bg/--panel/--accent/--text point to them.
-- Tile states selected/blocked/hint/removing styled as above.
-- Reduced-motion rule present.
+- Palette variables exist; --bg/--panel/--accent/--text point at them.
+- No leftover dark-theme colors (#121212, #1e1e1e) in style.css.
+- Header and primary buttons jade-dark with white text.
 
-Follow CONVENTIONS.md, SPEC.md and ASSETS.md. Edit only the files listed in `Files:`. Keep it simple and finish the whole task in this one response. Do not create or modify any image/SVG file.
-
+Follow CONVENTIONS.md, SPEC.md, ASSET-BRIEF.md and ASSETS.md (brief wins over image content; never edit image files). Edit only the files listed in `Files:`. Keep the change small and finish in this one response.

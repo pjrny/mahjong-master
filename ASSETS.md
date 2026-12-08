@@ -1,3 +1,6 @@
+> Source of truth: ASSET-BRIEF.md (Oscar's original brief, verbatim). This file is only the compact mapping.
+> If this file and ASSET-BRIEF.md disagree, ASSET-BRIEF.md wins. Task files 37+ load both as read-only context.
+
 # ASSETS.md - art wiring guide (read-only for the coder)
 
 Oscar supplied all art. Do NOT draw, generate, or edit any SVG/PNG. Only reference these files.
