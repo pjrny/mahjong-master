@@ -355,3 +355,11 @@ body {
 .empty-art { display:block; width:100%; max-width:200px; margin:8px auto }
 .mascot { width:96px; height:96px; display:block; margin:0 auto 8px }
 .streak { display:flex; align-items:center; gap:6px; font-weight:bold }
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

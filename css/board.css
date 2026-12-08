@@ -51,6 +51,88 @@
   box-shadow: none;
 }
 
+@keyframes shake {
+  0% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  50% { transform: translateX(4px); }
+  75% { transform: translateX(-4px); }
+  100% { transform: translateX(0); }
+}
+
+.tile.invalid {
+  animation: shake 200ms ease-out;
+}
+
+@keyframes dealIn {
+  0% { opacity: 0; transform: translateY(8px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+.tile.deal {
+  animation: dealIn 200ms ease-out;
+}
+
+@keyframes shuffleFade {
+  0% { opacity: 1; }
+  50% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+.board.shuffling {
+  animation: shuffleFade 250ms ease-out;
+}
+
+@keyframes undoBack {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+.tile.undo {
+  animation: undoBack 180ms ease-out;
+}
+
+@keyframes popIn {
+  0% { transform: scale(0.8); }
+  100% { transform: scale(1); }
+}
+
+.mascot.win-pop {
+  animation: popIn 300ms ease-out;
+}
+
+.trophy-badge {
+  animation: popIn 300ms ease-out;
+}
+
+@keyframes rankPulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+  100% { transform: scale(1); }
+}
+
+.rank-badge.rank-up {
+  animation: rankPulse 400ms ease-out;
+}
+
+@keyframes screenIn {
+  0% { opacity: 0; transform: translateY(12px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+.screen.enter {
+  animation: screenIn 150ms ease-out;
+}
+
+@keyframes timerPulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+  100% { transform: scale(1); }
+}
+
+.timer.urgent {
+  animation: timerPulse 500ms ease-out infinite;
+}
+
 .tile.blocked {
   opacity: .4;
   filter: grayscale(20%);
@@ -58,12 +140,12 @@
 }
 
 .tile.removing {
-  animation: removing 150ms forwards;
+  animation: removing 180ms ease-out forwards;
 }
 
 @keyframes removing {
   0% { transform: scale(1); opacity: 1; }
-  100% { transform: scale(0); opacity: 0; }
+  100% { transform: scale(0.95); opacity: 0; }
 }
 
 .tile-emoji {
