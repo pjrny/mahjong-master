@@ -1,6 +1,6 @@
-# Task 39: tile-face-css
-Files: css/board.css, js/game-screen.js
-Context: js/render.js, js/tile-render.js, ASSET-BRIEF.md, ASSETS.md
+# Task 39a: tile CSS
+Files: css/board.css
+Context: brief/tiles.md
 
 css/board.css - tile look and states from the brief ("Tile States - CSS Only"):
 - .tile: background var(--tile-face, #FFFDF5); border 1px solid #D9CFAF; border-radius 10px; border-bottom 3px solid #E8DEBE (darker edge for depth); box-shadow 0 2px 4px rgba(0,0,0,.15) (CSS only).
@@ -12,11 +12,8 @@ css/board.css - tile look and states from the brief ("Tile States - CSS Only"):
 - .tile-emoji { font-size:28px; line-height:1 } .tile-custom { font-size:16px; font-weight:bold; overflow-wrap:anywhere; line-height:1.1 }
 - .suit-bar { position:absolute; left:15%; right:15%; bottom:6%; height:4px; border-radius:2px } colors: .suit-bamboo var(--jade,#0F7A5A); .suit-dots var(--blue,#2A6CB6); .suit-char var(--red,#C93A2E); .suit-wind var(--ink,#1A1A1A); .suit-dragon var(--gold,#E2A92B); .suit-flower and .suit-season var(--jade,#0F7A5A).
 - .red-five svg { outline:2px solid var(--red,#C93A2E); border-radius:8px }
-js/game-screen.js: where renderBoard(...) is called, also pass symbolSetId: opts.symbolSetId and customMap: opts.customMap. When the difficulty is 'expert' add class 'no-hints' to the board container.
 
 Acceptance criteria:
-- Tile states default/selected/blocked/hint styled as brief.
-- Symbol set and custom map reach renderBoard.
-- Expert mode disables hint glow.
+- Tile states default/selected/blocked/hint styled as brief; expert mode disables hint glow.
 
-Follow CONVENTIONS.md, SPEC.md, ASSET-BRIEF.md and ASSETS.md (brief wins over image content; never edit image files). Edit only the files listed in `Files:`. Keep the change small and finish in this one response.
+Follow CONVENTIONS.md and the Context files (the brief wins over image content; never edit image files). Edit only the files listed in `Files:`. Keep the change small and finish in this one response.

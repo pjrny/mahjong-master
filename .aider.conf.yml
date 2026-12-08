@@ -1,10 +1,10 @@
+# Slimmed 2026-12-08: no repo map, only CONVENTIONS.md globally (per-task brief sections via Context:),
+# NO yes-always: stdin is a file of 'n' answers (logs/empty.txt) so aider never auto-adds files the model merely mentions.
 read:
   - CONVENTIONS.md
-  - SPEC.md
 auto-commits: true
 dirty-commits: true
-map-tokens: 2048
-yes-always: true
+map-tokens: 0
 analytics-disable: true
 notifications: false
 gui: false

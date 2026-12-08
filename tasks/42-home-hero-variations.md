@@ -1,6 +1,6 @@
 # Task 42: home-hero-variations
 Files: js/app.js, js/settings.js
-Context: ASSET-BRIEF.md, ASSETS.md
+Context: brief/ui-art.md, brief/ids.md
 
 Add Oscar's illustrations (brief section 4).
 js/app.js refreshHome: insert once at the very top of #screen-home an <img class="home-hero" src="./assets/ui/home-hero.svg" alt="" aria-hidden="true"> (max-width 320px, width 100%, display block, margin auto). Never duplicate it on repeated refreshHome calls.
@@ -11,4 +11,4 @@ Acceptance criteria:
 - home-hero appears once at top of Home.
 - 4 variation cards show their own illustration; decorative images aria-hidden.
 
-Follow CONVENTIONS.md, SPEC.md, ASSET-BRIEF.md and ASSETS.md (brief wins over image content; never edit image files). Edit only the files listed in `Files:`. Keep the change small and finish in this one response.
+Follow CONVENTIONS.md and the Context files (the brief wins over image content; never edit image files). Edit only the files listed in `Files:`. Keep the change small and finish in this one response.

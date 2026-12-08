@@ -1,0 +1,13 @@
+## Module contracts (ES modules, named exports, all under js/)
+- rng.js: `mulberry32(seed)` -> function returning float in [0,1); `hashString(str)` -> int; `shuffle(arr, rng)` -> new array.
+- storage.js: `STORAGE_KEY='mahjongMaster'`, `SCHEMA_VERSION=1`, `defaultState()`, `loadState()`, `saveState(state)`, `updateState(fn)` (fn mutates a state copy; saves and returns it), `exportJson()`, `importJson(text)` -> {ok, error}, `resetState()`.
+  State: {schemaVersion, settings:{variation, difficulty, animations, guideSeen, symbolSet:{classic,riichi,chinese,american}, customMaps:{<variation>:{<face>:string}}, americanCard}, profile:{xp, rank}, stats:{<variation>:{played, wins, bestScore, bestTimes:{<layoutId>:seconds}, totalSeconds}}, achievements:{<id>:isoDate}, daily:{lastDate, streak, results:{<date>:score}}, races:{<variation>:{<seconds>:bestPairs}}, savedGame:null}.
+- tiles.js: face ids are strings: `dots-1..9`, `bamboo-1..9`, `char-1..9`, `wind-east|south|west|north`, `dragon-red|green|white`, `flower-1..4`, `season-1..4`. `matchGroup(face)` ('flower'/'season' for those, else the face itself). `tilesMatch(a,b)` where a,b are tile objects {face, red?}. `buildPool(rulesetId)` -> array of {face, red?}.
+- symbols.js: `SYMBOL_SETS` (id -> {label}), `symbolFor(face, setId, customMap)` -> short string to draw on a tile.
+- layouts.js: `LAYOUTS` array of {id, name, level, positions:[[x,y,z],...]}; coordinates in half-tile units (a tile covers 2x2 units). Even position count. `getLayout(id)`, `trimLayout(positions, n)`.
+- deal.js: `generateDeal(positions, pool, rng)` -> array of tiles {uid, face, red?, x, y, z} (solvable).
+- engine.js: `createGame({rulesetId, layoutId, seed, difficulty})` -> game {tiles, history, startedAt, hintsUsed, undosUsed, shuffles, seed, rulesetId, layoutId, difficulty}; `isFree(game, tile)`, `freeTiles(game)`, `canMatch(game,a,b)`, `removePair(game,a,b)`, `undo(game)`, `findHint(game)` -> [a,b] or null, `shuffleRemaining(game, rng)`, `getStatus(game)` -> 'playing'|'won'|'stuck', `remainingCount(game)`. Removed tiles have `removed:true`.
+- score.js: `computeScore({pairsRemoved, totalPairs, seconds, hintsUsed, undosUsed, difficulty, won})` -> {baseScore, breakdown}.
+- rulesets.js: `RULESETS` (id -> {id, name, description, poolSize}), `getRuleset(id)`, `onPairRemoved(rulesetId, game, a, b)` -> {bonus, events:[string]}.
+- cards.js: `CARDS` (id -> {id, kind:'yearly'|'seasonal', name, objectives:[{id, text, points, multiplier, check}]}), `evaluateCard(cardId, game)` -> {points, completed:[objectiveId]}.
+- progress.js: `RANKS`, `rankForXp(xp)`, `addXp(amount)`, `xpProgress(xp)` -> {rank, next, pct}.

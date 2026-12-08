@@ -1,6 +1,6 @@
 # Task 44: win-empty-states
 Files: js/results.js, js/stats.js
-Context: ASSET-BRIEF.md, ASSETS.md
+Context: brief/ui-art.md, brief/ids.md
 
 Brief section 4 (Empty States, Mascot).
 js/results.js showResults: when the game was won show <img class="mascot" src="./assets/ui/mascot-happy.svg" alt="" aria-hidden="true"> above the heading (about 96px); when not won show ./assets/ui/mascot-thinking.svg.
@@ -10,4 +10,4 @@ Acceptance criteria:
 - Win screen shows mascot-happy; not-won shows mascot-thinking.
 - Stats empty state shows empty-no-games with HTML text.
 
-Follow CONVENTIONS.md, SPEC.md, ASSET-BRIEF.md and ASSETS.md (brief wins over image content; never edit image files). Edit only the files listed in `Files:`. Keep the change small and finish in this one response.
+Follow CONVENTIONS.md and the Context files (the brief wins over image content; never edit image files). Edit only the files listed in `Files:`. Keep the change small and finish in this one response.

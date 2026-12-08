@@ -1,6 +1,6 @@
 # Task 45: daily-empty-streak
 Files: js/daily.js, css/style.css
-Context: js/ui.js, ASSET-BRIEF.md, ASSETS.md
+Context: js/ui.js, brief/ui-art.md, brief/ids.md
 
 js/daily.js initDaily:
 1. If today's daily challenge is not completed, show <img class="empty-art" src="./assets/ui/empty-no-daily.svg" alt="" aria-hidden="true"> (max-width 200px) above the Play button; if completed show nothing extra.
@@ -11,4 +11,4 @@ Acceptance criteria:
 - Daily empty art only when not completed.
 - Streak shows flame icon plus 'N day streak'.
 
-Follow CONVENTIONS.md, SPEC.md, ASSET-BRIEF.md and ASSETS.md (brief wins over image content; never edit image files). Edit only the files listed in `Files:`. Keep the change small and finish in this one response.
+Follow CONVENTIONS.md and the Context files (the brief wins over image content; never edit image files). Edit only the files listed in `Files:`. Keep the change small and finish in this one response.

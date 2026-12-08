@@ -1,6 +1,6 @@
 # Task 52: animations-css
 Files: css/style.css, css/board.css
-Context: ASSET-BRIEF.md, ASSETS.md
+Context: brief/animations.md
 
 Brief section 6 "Animations - CSS Only". Add keyframes and classes (transform/opacity only, ease-out, no JS animation loops):
 - Match pair: .tile.removing -> scale 1 to .95 and opacity 1 to 0 in 180ms (replace the old scale-to-0 animation).
@@ -18,4 +18,4 @@ Acceptance criteria:
 - All listed keyframes/classes exist with the brief's durations.
 - Reduced-motion rule present.
 
-Follow CONVENTIONS.md, SPEC.md, ASSET-BRIEF.md and ASSETS.md (brief wins over image content; never edit image files). Edit only the files listed in `Files:`. Keep the change small and finish in this one response.
+Follow CONVENTIONS.md and the Context files (the brief wins over image content; never edit image files). Edit only the files listed in `Files:`. Keep the change small and finish in this one response.

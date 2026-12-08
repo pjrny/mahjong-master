@@ -1,6 +1,6 @@
 # Task 53: animations-wire
 Files: js/render.js, js/game-screen.js
-Context: js/engine.js, ASSET-BRIEF.md, ASSETS.md
+Context: js/engine.js, brief/animations.md, brief/spec-contracts.md
 
 Wire the CSS animation classes from task 52 (classes: .tile.removing, .tile.invalid, .tile.deal, .board.shuffling, .tile.undo) into the game. CSS only animates; JS just adds/removes classes.
 js/render.js renderBoard: accept opts.anim = {deal:boolean, undoUids:[], removingUids:[]}. When deal, add class 'deal' to each tile and set style '--row-delay' = (row index * 10) + 'ms' (row index = Math.round(tile.y / 2)). Tiles whose uid is in removingUids get class 'removing'. Tiles in undoUids get class 'undo'.
@@ -10,4 +10,4 @@ Acceptance criteria:
 - Match, invalid, deal, shuffle, undo trigger their CSS classes.
 - No rules changes.
 
-Follow CONVENTIONS.md, SPEC.md, ASSET-BRIEF.md and ASSETS.md (brief wins over image content; never edit image files). Edit only the files listed in `Files:`. Keep the change small and finish in this one response.
+Follow CONVENTIONS.md and the Context files (the brief wins over image content; never edit image files). Edit only the files listed in `Files:`. Keep the change small and finish in this one response.
