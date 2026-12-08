@@ -6,9 +6,11 @@
 
 .tile {
   position: absolute;
-  background: var(--tile);
-  border-bottom: 3px solid var(--tile-edge);
-  border-radius: 6px;
+  background: var(--tile-face, #FFFDF5);
+  border: 1px solid #D9CFAF;
+  border-radius: 10px;
+  border-bottom: 3px solid #E8DEBE;
+  box-shadow: 0 2px 4px rgba(0,0,0,.15);
   color: var(--dark-text);
   font-weight: bold;
   text-align: center;
@@ -17,27 +19,42 @@
   font-size: 12px; /* Will be overridden by JS */
 }
 
+.tile-face {
+  width:100%;
+  height:100%;
+  display:block;
+  pointer-events:none;
+}
+
 .tile.free {
   /* Free tiles are rendered normally */
 }
 
 .tile.selected {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+  border: 2px solid var(--gold, #E2A92B);
+  transform: translateY(-2px) scale(1.04);
+  transition: transform 120ms ease-out;
 }
 
 .tile.hint {
-  animation: pulse 1s infinite;
+  animation: hintPulse 1s infinite;
 }
 
-@keyframes pulse {
-  0% { opacity: 1; }
-  50% { opacity: 0.7; }
-  100% { opacity: 1; }
+@keyframes hintPulse {
+  0% { box-shadow: 0 0 0 0 rgba(226,169,43,.7); }
+  50% { box-shadow: 0 0 0 6px rgba(226,169,43,.7); }
+  100% { box-shadow: 0 0 0 0 rgba(226,169,43,.7); }
+}
+
+.board.no-hints .tile.hint {
+  animation: none;
+  box-shadow: none;
 }
 
 .tile.blocked {
-  opacity: 0.75;
+  opacity: .4;
+  filter: grayscale(20%);
+  cursor: default;
 }
 
 .tile.removing {
@@ -47,4 +64,37 @@
 @keyframes removing {
   0% { transform: scale(1); opacity: 1; }
   100% { transform: scale(0); opacity: 0; }
+}
+
+.tile-emoji {
+  font-size:28px;
+  line-height:1;
+}
+
+.tile-custom {
+  font-size:16px;
+  font-weight:bold;
+  overflow-wrap:anywhere;
+  line-height:1.1;
+}
+
+.suit-bar {
+  position:absolute;
+  left:15%;
+  right:15%;
+  bottom:6%;
+  height:4px;
+  border-radius:2px;
+}
+
+.suit-bamboo { background-color: var(--jade,#0F7A5A); }
+.suit-dots { background-color: var(--blue,#2A6CB6); }
+.suit-char { background-color: var(--red,#C93A2E); }
+.suit-wind { background-color: var(--ink,#1A1A1A); }
+.suit-dragon { background-color: var(--gold,#E2A92B); }
+.suit-flower, .suit-season { background-color: var(--jade,#0F7A5A); }
+
+.red-five svg {
+  outline:2px solid var(--red,#C93A2E);
+  border-radius:8px;
 }
