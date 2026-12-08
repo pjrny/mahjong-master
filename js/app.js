@@ -6,6 +6,7 @@ import { initDaily } from './daily.js';
 import { initStats } from './stats.js';
 import { initSettings, applyAnimationSetting } from './settings.js';
 import { showGuide } from './guide.js';
+import { RULESETS } from './rulesets.js';
 
 export function refreshHome() {
   const homeScreen = document.getElementById('screen-home');
@@ -18,6 +19,14 @@ export function refreshHome() {
   const rankContainer = el('div', { class: 'rank-container' });
   renderRankBar(rankContainer);
   homeMenu.appendChild(rankContainer);
+  
+  // Add variation name
+  const state = loadState();
+  const currentRuleset = RULESETS[state.settings.variation];
+  if (currentRuleset) {
+    const variationTitle = el('h2', {}, currentRuleset.name);
+    homeMenu.appendChild(variationTitle);
+  }
   
   // Add menu items
   const menuItems = [
@@ -79,13 +88,16 @@ document.addEventListener('DOMContentLoaded', () => {
     refreshHome();
   });
   
-  // Add back buttons to all non-home screens
+  // Add back buttons to all non-home screens (only if not already present)
   document.querySelectorAll('.screen:not(#screen-home)').forEach(screen => {
-    const backButton = el('button', { 
-      class: 'btn',
-      onclick: goHome
-    }, 'Back');
-    
-    screen.appendChild(backButton);
+    // Check if back button already exists to prevent duplicates
+    if (!screen.querySelector('.back-button')) {
+      const backButton = el('button', { 
+        class: 'btn back-button',
+        onclick: goHome
+      }, 'Back');
+      
+      screen.appendChild(backButton);
+    }
   });
 });
