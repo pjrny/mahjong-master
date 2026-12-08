@@ -3,6 +3,8 @@ import { startGame } from './game-screen.js';
 import { showScreen, toast } from './ui.js';
 import { getLayout } from './layouts.js';
 import { addXp, xpForResult } from './progress.js';
+import { checkAchievements } from './achievements.js';
+import { evaluateCard } from './cards.js';
 
 export function playNew(options = {}) {
   const state = loadState();
@@ -64,6 +66,28 @@ export function playNew(options = {}) {
             }
           }
         });
+        
+        // Check achievements
+        const earned = checkAchievements({result, state: loadState()});
+        if (earned.length > 0) {
+          const achievement = ACHIEVEMENTS.find(a => a.id === earned[0]);
+          if (achievement) {
+            toast(`Achievement: ${achievement.name}`);
+          }
+        }
+      }
+      
+      // For American games, evaluate card and add bonus points
+      if (rulesetId === 'american') {
+        const state = loadState();
+        if (state.settings.americanCard) {
+          // Set finished seconds for card evaluation
+          result.game.finishedSeconds = result.seconds;
+          
+          // Evaluate card and add points to bonus score
+          const cardResult = evaluateCard(state.settings.americanCard, result.game);
+          result.bonusScore += cardResult.points;
+        }
       }
       
       // Show results screen
