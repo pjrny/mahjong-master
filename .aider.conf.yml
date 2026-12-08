@@ -1,6 +1,7 @@
 read:
   - CONVENTIONS.md
   - SPEC.md
+  - ASSETS.md
 auto-commits: true
 dirty-commits: true
 map-tokens: 2048
