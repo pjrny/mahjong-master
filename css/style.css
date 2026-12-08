@@ -129,6 +129,23 @@ body {
   box-shadow: 0 8px 32px rgba(26, 26, 26, 0.18);
 }
 
+.card-cover {
+  width: 110px;
+  height: auto;
+  display: block;
+}
+
+.card-caption {
+  text-align: center;
+  font-weight: bold;
+  margin-top: 4px;
+}
+
+.card-option.selected .card-cover {
+  outline: 3px solid var(--gold,#E2A92B);
+  border-radius: 12px;
+}
+
 .card h2 {
   margin-top: 0;
   margin-bottom: 16px;

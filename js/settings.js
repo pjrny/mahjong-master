@@ -127,8 +127,30 @@ export function initSettings() {
       
       cards.forEach(card => {
         const button = document.createElement('button');
-        button.className = `btn ${state.settings.americanCard === card.id ? 'selected' : ''}`;
-        button.textContent = card.name;
+        button.className = `btn card-option ${state.settings.americanCard === card.id ? 'selected' : ''}`;
+        
+        // Create container for image and text
+        const contentContainer = document.createElement('div');
+        contentContainer.style.display = 'flex';
+        contentContainer.style.flexDirection = 'column';
+        contentContainer.style.alignItems = 'center';
+        
+        // Add card cover image
+        const img = document.createElement('img');
+        img.className = 'card-cover';
+        img.src = `./assets/cards/${card.id}.svg`;
+        img.alt = '';
+        img.setAttribute('aria-hidden', 'true');
+        
+        // Add card caption
+        const caption = document.createElement('div');
+        caption.className = 'card-caption';
+        caption.textContent = card.name;
+        
+        contentContainer.appendChild(img);
+        contentContainer.appendChild(caption);
+        button.appendChild(contentContainer);
+        
         button.onclick = () => {
           updateState(s => {
             s.settings.americanCard = card.id;
