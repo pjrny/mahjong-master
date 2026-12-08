@@ -64,6 +64,13 @@ export function showGuide({ force = false }) {
   const titleElement = document.createElement('h2');
   titleElement.textContent = slides[0].title;
   
+  // Add howto image
+  const imgElement = document.createElement('img');
+  imgElement.className = 'howto-img';
+  imgElement.src = `./assets/ui/howto-${currentSlide + 1}.svg`;
+  imgElement.alt = '';
+  imgElement.setAttribute('aria-hidden', 'true');
+  
   const contentElement = document.createElement('div');
   contentElement.className = 'content';
   
@@ -73,6 +80,7 @@ export function showGuide({ force = false }) {
     contentElement.appendChild(p);
   });
   
+  slideElement.appendChild(imgElement);
   slideElement.appendChild(titleElement);
   slideElement.appendChild(contentElement);
   
@@ -159,6 +167,9 @@ export function showGuide({ force = false }) {
   function updateSlide() {
     // Update title and content
     titleElement.textContent = slides[currentSlide].title;
+    
+    // Update image src
+    imgElement.src = `./assets/ui/howto-${currentSlide + 1}.svg`;
     
     // Clear content
     contentElement.innerHTML = '';

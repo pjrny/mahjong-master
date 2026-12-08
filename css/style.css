@@ -162,6 +162,14 @@ body {
   line-height: 1.5;
 }
 
+.howto-img {
+  display: block;
+  width: 100%;
+  max-width: 280px;
+  height: auto;
+  margin: 8px auto 12px;
+}
+
 .dots {
   display: flex;
   justify-content: center;
