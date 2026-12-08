@@ -6,9 +6,13 @@ export function showResults({container, result, rulesetName, onAgain, onHome}) {
   
   const isWin = result.game.status === 'won';
   const heading = isWin ? 'You cleared the board!' : 'Game over';
+  const mascotSrc = isWin 
+    ? './assets/ui/mascot-happy.svg' 
+    : './assets/ui/mascot-thinking.svg';
   
   overlay.innerHTML = `
     <div class="card">
+      <img class="mascot" src="${mascotSrc}" alt="" aria-hidden="true">
       <h2>${heading}</h2>
       <p>Ruleset: ${rulesetName}</p>
       <p>Time: ${formatTime(result.seconds)}</p>

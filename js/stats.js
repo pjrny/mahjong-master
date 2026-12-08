@@ -6,6 +6,30 @@ import { RULESETS } from './rulesets.js';
 export function initStats() {
   const state = loadState();
   
+  // Check if player has played any games
+  const totalPlayed = Object.values(state.stats).reduce((sum, stats) => sum + (stats.played || 0), 0);
+  
+  if (totalPlayed === 0) {
+    // Create the empty stats screen
+    const screen = document.createElement('div');
+    screen.id = 'screen-stats';
+    screen.className = 'screen';
+    screen.innerHTML = `
+      <div class="topbar">
+        <h1>Statistics</h1>
+      </div>
+      
+      <div class="slide">
+        <div class="content empty-state">
+          <img class="empty-art" src="./assets/ui/empty-no-games.svg" alt="" aria-hidden="true">
+          <p>No games yet - tap Play</p>
+        </div>
+      </div>
+    `;
+    
+    return screen;
+  }
+  
   // Create the stats screen
   const screen = document.createElement('div');
   screen.id = 'screen-stats';
