@@ -132,8 +132,14 @@ export function startGame(opts) {
     const symbolSetId = opts.symbolSetId;
     const customMap = opts.customMap || {};
     
+    // Add no-hints class for expert difficulty
+    if (opts.difficulty === 'expert') {
+      boardContainer.classList.add('no-hints');
+    }
+    
     renderBoard(boardContainer, currentGame, {
-      symbolFor: (face) => symbolFor(face, symbolSetId, customMap),
+      symbolSetId: symbolSetId,
+      customMap: customMap,
       selectedUid: selectedTile ? selectedTile.uid : null,
       hintUids: extraOpts.hintUids || null,
       onTileClick: (tile) => {
