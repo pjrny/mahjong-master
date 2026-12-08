@@ -1,6 +1,6 @@
 # Task 39a: tile CSS
 Files: css/board.css
-Context: brief/tiles.md
+Context: CONVENTIONS.md, brief/tiles.md
 
 css/board.css - tile look and states from the brief ("Tile States - CSS Only"):
 - .tile: background var(--tile-face, #FFFDF5); border 1px solid #D9CFAF; border-radius 10px; border-bottom 3px solid #E8DEBE (darker edge for depth); box-shadow 0 2px 4px rgba(0,0,0,.15) (CSS only).

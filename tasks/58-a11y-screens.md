@@ -1,6 +1,6 @@
 # Task 58: a11y-screens
 Files: js/game-screen.js, js/guide.js
-Context: js/ui.js, brief/a11y.md, brief/spec-contracts.md
+Context: CONVENTIONS.md, js/ui.js, brief/a11y.md, brief/spec-contracts.md
 
 Brief section 8.
 js/game-screen.js: Undo/Hint/Shuffle/Menu buttons have aria-label; each tile button gets aria-label describing its face (traditional symbol text or face id) and aria-pressed for selected; blocked tiles aria-disabled="true".

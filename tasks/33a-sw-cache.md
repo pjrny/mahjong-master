@@ -1,6 +1,6 @@
 # Task 33a: sw.js (service worker file)
 Files: sw.js
-Context: brief/pwa.md
+Context: CONVENTIONS.md, brief/pwa.md
 
 Write sw.js as a classic script (not a module), under 70 lines.
 `const CACHE = 'mahjong-master-v2';` with a comment: bump the version whenever any cached file changes.

@@ -1,6 +1,6 @@
 # Task 55: race-countdown
 Files: js/races.js
-Context: js/game-screen.js, brief/animations.md, brief/spec-contracts.md
+Context: CONVENTIONS.md, js/game-screen.js, brief/animations.md, brief/spec-contracts.md
 
 Timed races: make the countdown visible and drive the timer warnings. In js/races.js, when starting a race game with startGame, pass timeLimit: seconds (task 54 added opts.timeLimit) so the game top bar shows the remaining race time. Keep the race end logic and scoring unchanged.
 

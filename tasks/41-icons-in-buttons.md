@@ -1,6 +1,6 @@
 # Task 41: icons-in-buttons
 Files: js/app.js, js/game-screen.js
-Context: js/ui.js, brief/icons.md, brief/spec-contracts.md
+Context: CONVENTIONS.md, js/ui.js, brief/icons.md, brief/spec-contracts.md
 
 Use icon()/iconButton() from ./ui.js in buttons (brief section 3).
 js/app.js home menu: Play -> icon-continue, Timed Races -> icon-time, Daily Challenge -> icon-daily, My Stats -> icon-profile, How to Play -> icon-help, Settings -> icon-settings. Keep labels and click behaviour exactly. Back buttons: put icon-back before the text 'Back'.

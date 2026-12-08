@@ -1,6 +1,6 @@
 # Task 52: animations-css
 Files: css/style.css, css/board.css
-Context: brief/animations.md
+Context: CONVENTIONS.md, brief/animations.md
 
 Brief section 6 "Animations - CSS Only". Add keyframes and classes (transform/opacity only, ease-out, no JS animation loops):
 - Match pair: .tile.removing -> scale 1 to .95 and opacity 1 to 0 in 180ms (replace the old scale-to-0 animation).

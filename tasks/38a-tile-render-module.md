@@ -1,6 +1,6 @@
 # Task 38a: tile-render module
 Files: js/tile-render.js
-Context: js/symbols.js, js/tiles.js, brief/tiles.md, brief/ids.md
+Context: CONVENTIONS.md, js/symbols.js, js/tiles.js, brief/tiles.md, brief/ids.md
 
 Create the NEW file js/tile-render.js exporting spriteIdFor(face) and renderTile(tile, symbolSet, customMap). Import symbolFor from './symbols.js' and suitOf from './tiles.js' (check the Context files for the exact exported names).
 spriteIdFor(face): map the GAME face id to the sprite symbol id in ./assets/tiles/tiles.svg (mapping table in brief/ids.md): dots-N -> dotN, bamboo-N -> bamN, char-N -> charN, wind-east/south/west/north -> wind_e/wind_s/wind_w/wind_n, dragon-red/green/white -> dragon_r/dragon_g/dragon_w, flower-N -> flowerN, season-N -> seasonN. Unknown face returns ''.

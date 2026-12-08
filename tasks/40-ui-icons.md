@@ -1,6 +1,6 @@
 # Task 40: ui-icons
 Files: js/ui.js, css/style.css
-Context: brief/icons.md
+Context: CONVENTIONS.md, brief/icons.md
 
 Add an icon helper for the UI icon sprite (brief section 3).
 js/ui.js: export function icon(name, label) returning an <svg> element (document.createElementNS('http://www.w3.org/2000/svg','svg')) class 'icon', containing <use href="./assets/icons/icons.svg#NAME">. If label is given: role="img" and aria-label=label; otherwise aria-hidden="true". Export function iconButton(name, text, onClick) returning <button class="btn"> with the icon plus <span> text; aria-label = text.

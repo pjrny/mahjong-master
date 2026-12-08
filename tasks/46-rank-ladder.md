@@ -1,6 +1,6 @@
 # Task 46: rank-ladder
 Files: js/progress.js, css/style.css
-Context: js/storage.js, brief/ranks-cards.md, brief/ids.md
+Context: CONVENTIONS.md, js/storage.js, brief/ranks-cards.md, brief/ids.md
 
 Brief section 5 (Rank Badges, Progress UI).
 js/progress.js: export function rankBadgeSrc(rankName) returning './assets/ranks/rank-<lowercase name>.svg' for Novice, Student, Apprentice, Strategist, Expert, Master, Grandmaster, Legend, Mythic. The code also has rank 'Adept' with no badge file: return the apprentice badge for Adept.

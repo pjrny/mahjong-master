@@ -1,6 +1,6 @@
 # Task 37: palette
 Files: css/style.css
-Context: brief/palette.md
+Context: CONVENTIONS.md, brief/palette.md
 
 Apply the palette across css/style.css (only this file) (see brief/palette.md).
 1. In :root ADD: --cream #FFF8E7; --paper #FDF2D5; --jade #0F7A5A; --jade-dark #0A5C44; --gold #E2A92B; --gold-light #F5D67A; --ink #1A1A1A; --ink-soft #4A4A4A; --red #C93A2E; --blue #2A6CB6; --tile-face #FFFDF5.

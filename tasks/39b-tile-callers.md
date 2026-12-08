@@ -1,6 +1,6 @@
 # Task 39b: pass symbol set to renderBoard
 Files: js/game-screen.js
-Context: js/render.js, brief/spec-contracts.md
+Context: CONVENTIONS.md, js/render.js, brief/spec-contracts.md
 
 In js/game-screen.js, wherever renderBoard(...) is called, also pass symbolSetId: opts.symbolSetId and customMap: opts.customMap in its options (use the same variable the function already uses for symbolFor). When the difficulty is 'expert' add class 'no-hints' to the board container element.
 

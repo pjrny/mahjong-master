@@ -1,6 +1,6 @@
 # Task 38b: wire tile-render into render.js
 Files: js/render.js
-Context: js/tile-render.js, js/engine.js
+Context: CONVENTIONS.md, js/tile-render.js, js/engine.js
 
 In js/render.js import { renderTile } from './tile-render.js' and replace the line `tileEl.textContent = opts.symbolFor(tile.face);` with `tileEl.innerHTML = renderTile(tile, opts.symbolSetId || 'traditional', opts.customMap || {});`. Also: tiles that are not free (use isFree from './engine.js'; check its signature in js/engine.js) get class 'blocked'. Leave positions, classes and click handling unchanged.
 

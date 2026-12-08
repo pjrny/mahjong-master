@@ -1,6 +1,6 @@
 # Task 44: win-empty-states
 Files: js/results.js, js/stats.js
-Context: brief/ui-art.md, brief/ids.md
+Context: CONVENTIONS.md, brief/ui-art.md, brief/ids.md
 
 Brief section 4 (Empty States, Mascot).
 js/results.js showResults: when the game was won show <img class="mascot" src="./assets/ui/mascot-happy.svg" alt="" aria-hidden="true"> above the heading (about 96px); when not won show ./assets/ui/mascot-thinking.svg.

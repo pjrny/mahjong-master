@@ -1,6 +1,6 @@
 # Task 54: timer-icons
 Files: js/game-screen.js, css/style.css
-Context: js/ui.js, brief/animations.md
+Context: CONVENTIONS.md, js/ui.js, brief/animations.md
 
 Brief "Progress UI": Timer: stopwatch icon, turns amber under 30 seconds left. Brief animations: timer warning pulse only when under 10 seconds.
 The normal game timer counts UP (elapsed). Timed races count DOWN. Add an optional opts.timeLimit (seconds) to startGame in js/game-screen.js: when set, the timer shows remaining time = max(0, timeLimit - elapsed); otherwise it shows elapsed as now.

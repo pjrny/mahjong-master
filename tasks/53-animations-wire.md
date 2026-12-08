@@ -1,6 +1,6 @@
 # Task 53: animations-wire
 Files: js/render.js, js/game-screen.js
-Context: js/engine.js, brief/animations.md, brief/spec-contracts.md
+Context: CONVENTIONS.md, js/engine.js, brief/animations.md, brief/spec-contracts.md
 
 Wire the CSS animation classes from task 52 (classes: .tile.removing, .tile.invalid, .tile.deal, .board.shuffling, .tile.undo) into the game. CSS only animates; JS just adds/removes classes.
 js/render.js renderBoard: accept opts.anim = {deal:boolean, undoUids:[], removingUids:[]}. When deal, add class 'deal' to each tile and set style '--row-delay' = (row index * 10) + 'ms' (row index = Math.round(tile.y / 2)). Tiles whose uid is in removingUids get class 'removing'. Tiles in undoUids get class 'undo'.

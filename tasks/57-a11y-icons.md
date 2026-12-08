@@ -1,6 +1,6 @@
 # Task 57: a11y-icons
 Files: js/ui.js, js/app.js
-Context: brief/a11y.md, brief/icons.md
+Context: CONVENTIONS.md, brief/a11y.md, brief/icons.md
 
 Brief section 8 Accessibility.
 js/ui.js: icon-only controls get aria-label; decorative svg/img get aria-hidden="true".

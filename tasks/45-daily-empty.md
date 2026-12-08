@@ -1,6 +1,6 @@
 # Task 45: daily-empty-streak
 Files: js/daily.js, css/style.css
-Context: js/ui.js, brief/ui-art.md, brief/ids.md
+Context: CONVENTIONS.md, js/ui.js, brief/ui-art.md, brief/ids.md
 
 js/daily.js initDaily:
 1. If today's daily challenge is not completed, show <img class="empty-art" src="./assets/ui/empty-no-daily.svg" alt="" aria-hidden="true"> (max-width 200px) above the Play button; if completed show nothing extra.

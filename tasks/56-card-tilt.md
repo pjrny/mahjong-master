@@ -1,6 +1,6 @@
 # Task 56: card-tilt
 Files: js/settings.js, css/style.css
-Context: brief/animations.md
+Context: CONVENTIONS.md, brief/animations.md
 
 Brief section 7: Card tilt: CSS transform rotateX and rotateY max 6 degrees on tap for variation cards and yearly cards. No 3D libraries, no GLB.
 js/settings.js: on pointerdown of a variation button or American card option add class 'tilt' and set CSS variables --tilt-x / --tilt-y (between -6deg and 6deg, based on where inside the element the tap is: left half negative rotateY, top half positive rotateX); on pointerup/pointerleave/pointercancel remove 'tilt'.

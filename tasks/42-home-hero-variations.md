@@ -1,6 +1,6 @@
 # Task 42: home-hero-variations
 Files: js/app.js, js/settings.js
-Context: brief/ui-art.md, brief/ids.md
+Context: CONVENTIONS.md, brief/ui-art.md, brief/ids.md
 
 Add Oscar's illustrations (brief section 4).
 js/app.js refreshHome: insert once at the very top of #screen-home an <img class="home-hero" src="./assets/ui/home-hero.svg" alt="" aria-hidden="true"> (max-width 320px, width 100%, display block, margin auto). Never duplicate it on repeated refreshHome calls.

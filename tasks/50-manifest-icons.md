@@ -1,6 +1,6 @@
 # Task 50: manifest-icons
 Files: manifest.json, index.html
-Context: brief/pwa.md
+Context: CONVENTIONS.md, brief/pwa.md
 
 Brief section 1 "App Install Graphics".
 manifest.json: icons = [ {src:'assets/icons/icon-192.png', sizes:'192x192', type:'image/png', purpose:'any'}, {src:'assets/icons/icon-512.png', sizes:'512x512', type:'image/png', purpose:'any maskable'} ]. Remove any reference to assets/icons/icon-512-maskable.png (deleted). background_color and theme_color '#FFF8E7'. Relative paths, start_url './', scope './'.
