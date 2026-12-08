@@ -48,6 +48,36 @@ export function clear(node) {
   }
 }
 
+export function icon(name, label) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.classList.add('icon');
+  
+  const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+  use.setAttribute('href', `./assets/icons/icons.svg#${name}`);
+  
+  svg.appendChild(use);
+  
+  if (label) {
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', label);
+  } else {
+    svg.setAttribute('aria-hidden', 'true');
+  }
+  
+  return svg;
+}
+
+export function iconButton(name, text, onClick) {
+  const button = document.createElement('button');
+  button.classList.add('btn');
+  button.addEventListener('click', onClick);
+  
+  button.appendChild(icon(name, text));
+  button.appendChild(document.createTextNode(text));
+  
+  return button;
+}
+
 export function goHome() {
   showScreen('home');
 }
