@@ -13,6 +13,13 @@ export const RANKS = [
   { name: 'Mythic', xp: 18000 }
 ];
 
+export function rankBadgeSrc(rankName) {
+  if (rankName === 'Adept') {
+    return './assets/ranks/rank-apprentice.svg';
+  }
+  return `./assets/ranks/rank-${rankName.toLowerCase()}.svg`;
+}
+
 export function rankForXp(xp) {
   for (let i = RANKS.length - 1; i >= 0; i--) {
     if (xp >= RANKS[i].xp) {
@@ -65,10 +72,31 @@ export function renderRankBar(container) {
   
   container.innerHTML = `
     <div class="xpbar">
+      <img class="rank-badge" src="${rankBadgeSrc(progress.rank)}" alt="" aria-hidden="true">
       <div class="xpfill" style="width: ${progress.pct}%"></div>
     </div>
     <p>${progress.rank} - ${state.profile.xp} / ${progress.next ? progress.next : 'Max'}</p>
   `;
+}
+
+export function renderRankLadder(container) {
+  const state = loadState();
+  const currentRank = state.profile.rank;
+  
+  let html = '';
+  RANKS.forEach((rank, index) => {
+    const isCurrent = rank.name === currentRank;
+    const isLocked = index > RANKS.findIndex(r => r.name === currentRank);
+    
+    html += `
+      <div class="rank-row${isCurrent ? ' current' : isLocked ? ' locked' : ''}">
+        <img class="rank-badge" src="${rankBadgeSrc(rank.name)}" alt="${rank.name}" />
+        <span>${rank.name}</span>
+      </div>
+    `;
+  });
+  
+  container.innerHTML = html;
 }
 
 export function xpForResult({won, baseScore, mode}) {

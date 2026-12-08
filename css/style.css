@@ -241,11 +241,15 @@ body {
 /* XP Progress Bar */
 .xpbar {
   height: 14px;
-  background-color: var(--panel);
+  background: var(--cream,#FFF8E7);
+  border: 1px solid #D9CFAF;
   border-radius: 7px;
   width: 100%;
   overflow: hidden;
   margin: 16px 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .xpbar > .xpfill {
@@ -257,6 +261,27 @@ body {
 
 .no-anim .xpbar > .xpfill {
   transition: none !important;
+}
+
+.rank-badge {
+  width: 48px;
+  height: 48px;
+}
+
+.rank-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+}
+
+.rank-row.current .rank-badge {
+  outline: 3px solid var(--gold,#E2A92B);
+  border-radius: 50%;
+}
+
+.rank-row.locked {
+  opacity: .45;
 }
 
 .statgrid {
