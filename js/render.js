@@ -1,4 +1,5 @@
 import { isFree } from './engine.js';
+import { renderTile } from './tile-render.js';
 
 export function renderBoard(container, game, opts) {
   // Clear container
@@ -22,7 +23,7 @@ export function renderBoard(container, game, opts) {
     tileEl.dataset.uid = tile.uid;
     
     // Set tile content
-    tileEl.textContent = opts.symbolFor(tile.face);
+    tileEl.innerHTML = renderTile(tile, opts.symbolSetId || 'traditional', opts.customMap || {});
     
     // Set tile position and size
     tileEl.style.left = `${tile.x * 0.5}px`;
@@ -36,6 +37,8 @@ export function renderBoard(container, game, opts) {
     // Add classes
     if (isFree(game, tile)) {
       tileEl.classList.add('free');
+    } else {
+      tileEl.classList.add('blocked');
     }
     
     if (opts.selectedUid === tile.uid) {
