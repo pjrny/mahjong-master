@@ -173,11 +173,47 @@ export function renderAchievements(container) {
     const div = document.createElement('div');
     div.className = 'achievement';
     
+    // Determine badge image path
+    let badgePath;
+    switch (achievement.id) {
+      case 'first-win':
+        badgePath = './assets/achievements/ach-first-win.svg';
+        break;
+      case 'ten-wins':
+        badgePath = './assets/achievements/ach-100-matches.svg';
+        break;
+      case 'fifty-wins':
+        badgePath = './assets/achievements/ach-500-matches.svg';
+        break;
+      case 'no-hints-win':
+        badgePath = './assets/achievements/ach-win-no-hints.svg';
+        break;
+      case 'speed-demon':
+        badgePath = './assets/achievements/ach-win-under-3min.svg';
+        break;
+      case 'race-60':
+        badgePath = './assets/achievements/ach-streak-30.svg';
+        break;
+      default:
+        badgePath = './assets/achievements/ach-first-match.svg';
+    }
+    
+    // Create image element
+    const img = document.createElement('img');
+    img.className = 'ach-badge';
+    img.src = badgePath;
+    img.alt = '';
+    img.setAttribute('aria-hidden', 'true');
+    
     if (state.achievements[achievement.id]) {
       div.classList.add('earned');
-      div.innerHTML = `<span class="earned-star">★</span> ${achievement.name}: ${achievement.description}`;
+      div.appendChild(img);
+      div.innerHTML += `<span class="earned-star">★</span> ${achievement.name}: ${achievement.description}`;
     } else {
-      div.innerHTML = `<span class="locked-star">☆</span> ${achievement.name}: ${achievement.description}`;
+      img.style.opacity = '0.4';
+      img.style.filter = 'grayscale(1)';
+      div.appendChild(img);
+      div.innerHTML += `<span class="locked-star">☆</span> ${achievement.name}: ${achievement.description}`;
     }
     
     container.appendChild(div);

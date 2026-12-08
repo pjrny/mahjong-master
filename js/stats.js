@@ -1,5 +1,5 @@
 import { loadState } from './storage.js';
-import { renderRankBar } from './progress.js';
+import { renderRankBar, renderRankLadder } from './progress.js';
 import { renderAchievements } from './achievements.js';
 import { RULESETS } from './rulesets.js';
 
@@ -42,6 +42,7 @@ export function initStats() {
     <div class="slide">
       <div class="content">
         ${renderRankBarHTML(state)}
+        ${renderRankLadderHTML(state)}
         <div class="statgrid">
           ${renderStatsGrid(state)}
         </div>
@@ -74,6 +75,15 @@ function renderRankBarHTML(state) {
     </div>
     <p>${progress.rank} - ${state.profile.xp} XP</p>
   `;
+}
+
+function renderRankLadderHTML(state) {
+  // Create a temporary container to render the ladder
+  const tempContainer = document.createElement('div');
+  renderRankLadder(tempContainer);
+  
+  // Extract just the HTML content (excluding the outer div)
+  return tempContainer.innerHTML;
 }
 
 function renderStatsGrid(state) {
