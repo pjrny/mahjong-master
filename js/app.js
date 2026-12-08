@@ -1,6 +1,11 @@
 import { showScreen, el, toast, clear, goHome } from './ui.js';
 import { playNew } from './play.js';
 import { renderRankBar } from './progress.js';
+import { initRaces } from './races.js';
+import { initDaily } from './daily.js';
+import { initStats } from './stats.js';
+import { initSettings, applyAnimationSetting } from './settings.js';
+import { showGuide } from './guide.js';
 
 export function refreshHome() {
   const homeScreen = document.getElementById('screen-home');
@@ -30,7 +35,26 @@ export function refreshHome() {
       onclick: () => {
         if (item.id === 'game') {
           playNew();
+          showScreen(item.id);
         } else {
+          // Initialize the screen before showing it
+          switch(item.id) {
+            case 'races':
+              initRaces();
+              break;
+            case 'daily':
+              initDaily();
+              break;
+            case 'stats':
+              initStats();
+              break;
+            case 'settings':
+              initSettings();
+              break;
+            case 'guide':
+              showGuide({force: true});
+              return;
+          }
           showScreen(item.id);
         }
       }
@@ -41,6 +65,12 @@ export function refreshHome() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+  // Apply animation setting at startup
+  applyAnimationSetting();
+  
+  // Show guide for first-time users
+  showGuide({ force: false });
+  
   // Initial refresh
   refreshHome();
   

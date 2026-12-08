@@ -3,6 +3,8 @@ import { loadState, updateState } from './storage.js';
 import { RULESETS, getRuleset } from './rulesets.js';
 import { cardList } from './cards.js';
 import { showGuide } from './guide.js';
+import { renderSymbolSettings } from './settings-symbols.js';
+import { renderDataSettings } from './settings-data.js';
 
 export function initSettings() {
   const screen = document.getElementById('screen-settings');
@@ -126,6 +128,18 @@ export function initSettings() {
     };
     
     screen.appendChild(guideButton);
+    
+    // Symbol settings
+    const symbolSettingsContainer = document.createElement('div');
+    symbolSettingsContainer.id = 'symbol-settings';
+    renderSymbolSettings(symbolSettingsContainer);
+    screen.appendChild(symbolSettingsContainer);
+    
+    // Data settings
+    const dataSettingsContainer = document.createElement('div');
+    dataSettingsContainer.id = 'data-settings';
+    renderDataSettings(dataSettingsContainer);
+    screen.appendChild(dataSettingsContainer);
     
     // Add sections to screen
     screen.appendChild(variationSection);
