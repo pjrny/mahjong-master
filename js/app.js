@@ -7,6 +7,7 @@ import { initStats } from './stats.js';
 import { initSettings, applyAnimationSetting } from './settings.js';
 import { showGuide } from './guide.js';
 import { RULESETS } from './rulesets.js';
+import { loadState } from './storage.js';
 
 export function refreshHome() {
   const homeScreen = document.getElementById('screen-home');
@@ -28,6 +29,15 @@ export function refreshHome() {
     
     homeScreen.insertBefore(heroImg, homeMenu);
   }
+  
+  // Ensure season banner exists at the top of home screen
+  if (!homeScreen.querySelector('.season-banner')) {
+    const banner = el('div', { class: 'season-banner', 'aria-hidden': 'true' });
+    homeScreen.insertBefore(banner, homeMenu);
+  }
+  
+  // Apply seasonal banner
+  applySeasonBanner();
   
   // Clear existing content
   clear(homeMenu);
@@ -88,6 +98,21 @@ export function refreshHome() {
     
     homeMenu.appendChild(button);
   });
+}
+
+export function applySeasonBanner() {
+  const state = loadState();
+  
+  // Only apply seasonal banner for American variation with seasonal cards
+  if (state.settings.variation === 'american' && 
+      state.settings.americanCard &&
+      ['seasonal-spring', 'seasonal-summer', 'seasonal-halloween', 'seasonal-winter'].includes(state.settings.americanCard)) {
+    
+    const season = state.settings.americanCard.split('-')[1]; // Extract spring/summer/halloween/winter
+    document.body.style.setProperty('--banner-img', `url('./assets/backgrounds/bg-season-${season}.svg')`);
+  } else {
+    document.body.style.setProperty('--banner-img', `url('./assets/backgrounds/bg-cream.svg')`);
+  }
 }
 
 document.addEventListener('DOMContentLoaded', () => {

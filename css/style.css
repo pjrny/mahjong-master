@@ -247,6 +247,14 @@ body {
   margin-top: 24px;
 }
 
+.season-banner {
+  width: 100%;
+  height: 80px;
+  background-image: var(--banner-img);
+  background-size: cover;
+  background-position: center;
+}
+
 /* Safe area insets */
 body {
   padding-top: env(safe-area-inset-top);
