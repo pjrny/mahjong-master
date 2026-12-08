@@ -67,7 +67,7 @@ export function refreshHome() {
           showScreen(item.id);
         }
       }
-    }, item.label);
+    }, [icon(item.id, item.label), item.label]);
     
     homeMenu.appendChild(button);
   });
@@ -95,7 +95,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const backButton = el('button', { 
         class: 'btn back-button',
         onclick: goHome
-      }, 'Back');
+      }, [icon('back', 'Back'), 'Back']);
       
       screen.appendChild(backButton);
     }

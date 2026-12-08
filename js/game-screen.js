@@ -52,7 +52,6 @@ export function startGame(opts) {
   bottomBar.className = 'bottombar';
   
   const undoBtn = document.createElement('button');
-  undoBtn.textContent = 'Undo';
   undoBtn.className = 'btn';
   undoBtn.addEventListener('click', () => {
     if (undoAllowed(currentGame)) {
@@ -69,7 +68,6 @@ export function startGame(opts) {
   });
   
   const hintBtn = document.createElement('button');
-  hintBtn.textContent = 'Hint';
   hintBtn.className = 'btn';
   hintBtn.addEventListener('click', () => {
     if (currentGame.hintsUsed < hintsAllowed(currentGame)) {
@@ -89,7 +87,6 @@ export function startGame(opts) {
   });
   
   const shuffleBtn = document.createElement('button');
-  shuffleBtn.textContent = 'Shuffle';
   shuffleBtn.className = 'btn';
   shuffleBtn.addEventListener('click', () => {
     shuffleRemaining(currentGame, mulberry32(currentGame.seed + currentGame.shuffles + 1));
@@ -97,7 +94,6 @@ export function startGame(opts) {
   });
   
   const menuBtn = document.createElement('button');
-  menuBtn.textContent = 'Menu';
   menuBtn.className = 'btn';
   menuBtn.addEventListener('click', () => {
     if (gameInterval) {
@@ -105,6 +101,18 @@ export function startGame(opts) {
     }
     opts.onFinish({ won: false, quit: true, seconds: Math.floor((Date.now() - currentGame.startedAt) / 1000), game: currentGame });
   });
+  
+  undoBtn.appendChild(icon('undo', 'Undo'));
+  undoBtn.appendChild(document.createTextNode('Undo'));
+  
+  hintBtn.appendChild(icon('hint', 'Hint'));
+  hintBtn.appendChild(document.createTextNode('Hint'));
+  
+  shuffleBtn.appendChild(icon('shuffle', 'Shuffle'));
+  shuffleBtn.appendChild(document.createTextNode('Shuffle'));
+  
+  menuBtn.appendChild(icon('home', 'Menu'));
+  menuBtn.appendChild(document.createTextNode('Menu'));
   
   bottomBar.appendChild(undoBtn);
   bottomBar.appendChild(hintBtn);
