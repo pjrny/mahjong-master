@@ -276,6 +276,18 @@ body {
   font-size: 14px;
 }
 
+.icon {
+  width: 24px;
+  height: 24px;
+  vertical-align: middle;
+  color: currentColor;
+  flex: none;
+}
+
+.btn .icon {
+  margin-right: 8px;
+}
+
 @media (max-width: 500px) {
   .statgrid {
     grid-template-columns: 1fr;
