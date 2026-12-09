@@ -99,6 +99,7 @@ function startRace(seconds) {
         difficulty: 'normal',
         symbolSetId: state.settings.symbolSet[variation],
         customMap: state.settings.customMaps[variation],
+        timeLimit: seconds,
         onFinish: raceHook
       });
     } else if (result.quit) {
@@ -116,6 +117,7 @@ function startRace(seconds) {
     difficulty: 'normal',
     symbolSetId: state.settings.symbolSet[variation],
     customMap: state.settings.customMaps[variation],
+    timeLimit: seconds,
     onFinish: raceHook
   });
 }
