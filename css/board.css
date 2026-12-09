@@ -134,8 +134,9 @@
 }
 
 .tile.blocked {
-  opacity: .4;
-  filter: grayscale(20%);
+  /* dim with a filter, not transparency: faces stay readable and stacked tiles don't show through */
+  opacity: 1;
+  filter: brightness(.82) saturate(.7);
   cursor: default;
 }
 

@@ -11,9 +11,7 @@ export function initStats() {
   
   if (totalPlayed === 0) {
     // Create the empty stats screen
-    const screen = document.createElement('div');
-    screen.id = 'screen-stats';
-    screen.className = 'screen';
+    const screen = document.getElementById('screen-stats');
     screen.innerHTML = `
       <div class="topbar">
         <h1>Statistics</h1>
@@ -31,9 +29,7 @@ export function initStats() {
   }
   
   // Create the stats screen
-  const screen = document.createElement('div');
-  screen.id = 'screen-stats';
-  screen.className = 'screen';
+  const screen = document.getElementById('screen-stats');
   screen.innerHTML = `
     <div class="topbar">
       <h1>Statistics</h1>
@@ -59,22 +55,9 @@ export function initStats() {
 }
 
 function renderRankBarHTML(state) {
-  const progress = {
-    rank: state.profile.rank,
-    xp: state.profile.xp,
-    next: null,
-    pct: 0,
-    current: 0,
-    needed: 0
-  };
-  
-  // We'll use a simplified version for display purposes
-  return `
-    <div class="xpbar">
-      <div class="xpfill" style="width: ${progress.pct}%"></div>
-    </div>
-    <p>${progress.rank} - ${state.profile.xp} XP</p>
-  `;
+  const box = document.createElement('div');
+  renderRankBar(box);
+  return box.innerHTML;
 }
 
 function renderRankLadderHTML(state) {

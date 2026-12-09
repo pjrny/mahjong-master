@@ -160,7 +160,7 @@ export function initSettings() {
         // Add card cover image
         const img = document.createElement('img');
         img.className = 'card-cover';
-        img.src = `./assets/cards/${card.id}.svg`;
+        img.src = `./assets/cards/${card.id.replace('seasonal-', 'season-')}.svg`;
         img.alt = '';
         img.setAttribute('aria-hidden', 'true');
         

@@ -423,3 +423,7 @@ body { height: 100dvh; overflow: hidden; }
 .warning { color: var(--red); font-weight: 600; margin: 8px 0; }
 .achievement { padding: 8px 0; }
 .back-button[hidden]{display:none}
+
+/* timer: warn = amber, urgent = red (pulse comes from board.css) */
+.timer.urgent { color: #FF7A6B; font-weight: 700; }
+.screen .topbar h1 { color: #fff; margin: 0; font-size: 1.25rem; }

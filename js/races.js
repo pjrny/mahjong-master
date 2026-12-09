@@ -1,4 +1,5 @@
-import { showScreen, el, clear, toast } from './ui.js';
+import { showScreen, el, clear, toast, goHome } from './ui.js';
+import { showResults } from './results.js';
 import { startGame } from './game-screen.js';
 import { loadState, updateState } from './storage.js';
 import { addXp, xpForResult } from './progress.js';
@@ -103,6 +104,35 @@ function startRace(seconds) {
 }
 
 function startChallenge(challenge) {
-  // For now, just show a toast - actual implementation would be more complex
-  toast('Challenge started!');
+  const state = loadState();
+  const rulesetId = state.settings.variation;
+  const { layout, time, hints } = challenge.condition;
+  startGame({
+    rulesetId,
+    layoutId: layout,
+    seed: Date.now(),
+    difficulty: layout === 'turtle' ? 'normal' : 'easy',
+    symbolSetId: state.settings.symbolSet[rulesetId],
+    customMap: state.settings.customMaps[rulesetId],
+    onFinish: (result) => {
+      if (result.quit) { goHome(); return; }
+      const met = result.won &&
+        (time === undefined || result.seconds <= time) &&
+        (hints === undefined || result.game.hintsUsed <= hints);
+      toast(met ? 'Challenge complete!' : 'Challenge not met - try again');
+      if (result.won) {
+        const xpInfo = addXp(xpForResult({ won: true, baseScore: result.base, mode: 'play' }) + (met ? 50 : 0));
+        if (xpInfo && xpInfo.rankedUp) toast(`Rank up: ${xpInfo.rank}!`);
+      }
+      document.dispatchEvent(new CustomEvent('mm:home'));
+      showResults({
+        container: document.body,
+        result,
+        rulesetName: challenge.text,
+        onAgain: () => startChallenge(challenge),
+        onHome: goHome
+      });
+    }
+  });
+  showScreen('game');
 }
