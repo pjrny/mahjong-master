@@ -192,6 +192,9 @@ export function renderAchievements(container) {
       case 'speed-demon':
         badgePath = './assets/achievements/ach-win-under-3min.svg';
         break;
+      case 'marathon':
+        badgePath = './assets/achievements/ach-clear-all-variations.svg';
+        break;
       case 'race-60':
         badgePath = './assets/achievements/ach-streak-30.svg';
         break;

@@ -97,11 +97,11 @@
 }
 
 .mascot.win-pop {
-  animation: popIn 300ms ease-out;
+  animation: popIn 250ms ease-out;
 }
 
 .trophy-badge {
-  animation: popIn 300ms ease-out;
+  animation: popIn 250ms ease-out;
 }
 
 @keyframes rankPulse {

@@ -4,7 +4,6 @@ export const RANKS = [
   { name: 'Novice', xp: 0 },
   { name: 'Student', xp: 200 },
   { name: 'Apprentice', xp: 600 },
-  { name: 'Adept', xp: 1200 },
   { name: 'Strategist', xp: 2200 },
   { name: 'Expert', xp: 3600 },
   { name: 'Master', xp: 5500 },
@@ -14,9 +13,6 @@ export const RANKS = [
 ];
 
 export function rankBadgeSrc(rankName) {
-  if (rankName === 'Adept') {
-    return './assets/ranks/rank-apprentice.svg';
-  }
   return `./assets/ranks/rank-${rankName.toLowerCase()}.svg`;
 }
 

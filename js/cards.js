@@ -21,6 +21,17 @@ export const CARDS = {
       { id: 'clear-bamboo', text: 'Clear the bamboo suit', points: 200, multiplier: 2, type: 'clearSuit', params: { suit: 'bamboo' } }
     ]
   },
+  'yearly-2028': {
+    id: 'yearly-2028',
+    kind: 'yearly',
+    name: '2028 Card',
+    objectives: [
+      { id: 'pairs-char-8', text: 'Pairs of char-8', points: 100, multiplier: 1, type: 'pairsOfFace', params: { face: 'char-8', count: 2 } },
+      { id: 'pairs-dots-1', text: 'Pairs of dots-1', points: 100, multiplier: 1, type: 'pairsOfFace', params: { face: 'dots-1', count: 2 } },
+      { id: 'three-dots-pairs', text: 'Three dots pairs', points: 150, multiplier: 1, type: 'pairsOfSuit', params: { suit: 'dots', count: 3 } },
+      { id: 'clear-char', text: 'Clear the char suit', points: 200, multiplier: 2, type: 'clearSuit', params: { suit: 'char' } }
+    ]
+  },
   'seasonal-spring': {
     id: 'seasonal-spring',
     kind: 'seasonal',
