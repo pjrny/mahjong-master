@@ -53,6 +53,28 @@ export function initSettings() {
       contentContainer.appendChild(text);
       button.appendChild(contentContainer);
       
+      // Add tilt functionality for variation buttons
+      button.addEventListener('pointerdown', (e) => {
+        const rect = button.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        
+        const tiltX = Math.max(-6, Math.min(6, (y / rect.height - 0.5) * 12));
+        const tiltY = Math.max(-6, Math.min(6, (x / rect.width - 0.5) * -12));
+        
+        button.style.setProperty('--tilt-x', `${tiltX}deg`);
+        button.style.setProperty('--tilt-y', `${tiltY}deg`);
+        button.classList.add('tilt');
+      });
+      
+      const handlePointerUp = () => {
+        button.classList.remove('tilt');
+      };
+      
+      button.addEventListener('pointerup', handlePointerUp);
+      button.addEventListener('pointerleave', handlePointerUp);
+      button.addEventListener('pointercancel', handlePointerUp);
+      
       button.onclick = () => {
         updateState(s => {
           s.settings.variation = ruleset.id;
@@ -150,6 +172,28 @@ export function initSettings() {
         contentContainer.appendChild(img);
         contentContainer.appendChild(caption);
         button.appendChild(contentContainer);
+        
+        // Add tilt functionality for card buttons
+        button.addEventListener('pointerdown', (e) => {
+          const rect = button.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+          
+          const tiltX = Math.max(-6, Math.min(6, (y / rect.height - 0.5) * 12));
+          const tiltY = Math.max(-6, Math.min(6, (x / rect.width - 0.5) * -12));
+          
+          button.style.setProperty('--tilt-x', `${tiltX}deg`);
+          button.style.setProperty('--tilt-y', `${tiltY}deg`);
+          button.classList.add('tilt');
+        });
+        
+        const handlePointerUp = () => {
+          button.classList.remove('tilt');
+        };
+        
+        button.addEventListener('pointerup', handlePointerUp);
+        button.addEventListener('pointerleave', handlePointerUp);
+        button.addEventListener('pointercancel', handlePointerUp);
         
         button.onclick = () => {
           updateState(s => {

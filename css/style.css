@@ -146,6 +146,15 @@ body {
   border-radius: 12px;
 }
 
+.btn.tilt {
+  transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transition: transform 150ms ease-out;
+}
+
+.radio-buttons {
+  perspective: 600px;
+}
+
 .card h2 {
   margin-top: 0;
   margin-bottom: 16px;
