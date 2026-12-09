@@ -372,3 +372,8 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Timer */
+.timer { display: flex; align-items: center; gap: 6px; }
+.timer .icon { width: 20px; height: 20px; flex: none; }
+.timer.warn, .timer.urgent { color: #B26A00; }
