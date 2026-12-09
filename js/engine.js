@@ -173,9 +173,12 @@ export function shuffleRemaining(game, rng) {
   const newTiles = generateDeal(positions, pool, rng);
   
   // Replace the remaining tiles' face/red fields in place
-  for (let i = 0; i < remainingTiles.length; i++) {
-    remainingTiles[i].face = newTiles[i].face;
-    remainingTiles[i].red = newTiles[i].red;
+  // generateDeal returns tiles in removal order, so match them to the board by position (not by index)
+  const byPos = new Map(newTiles.map(t => [`${t.x},${t.y},${t.z}`, t]));
+  for (const tile of remainingTiles) {
+    const nt = byPos.get(`${tile.x},${tile.y},${tile.z}`);
+    tile.face = nt.face;
+    tile.red = nt.red;
   }
   
   // Clear history and increment shuffles
