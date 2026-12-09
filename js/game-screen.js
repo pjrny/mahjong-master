@@ -141,8 +141,26 @@ export function startGame(opts) {
   // Start timer
   let seconds = 0;
   const updateTimer = () => {
-    seconds = Math.floor((Date.now() - currentGame.startedAt) / 1000);
-    timerText.textContent = formatTime(seconds);
+    const elapsed = Math.floor((Date.now() - currentGame.startedAt) / 1000);
+    
+    if (typeof opts.timeLimit === 'number' && opts.timeLimit > 0) {
+      const shown = Math.max(0, opts.timeLimit - elapsed);
+      timerEl.classList.toggle('warn', shown < 30);
+      timerEl.classList.toggle('urgent', shown < 10);
+      if (timerText) {
+        timerText.textContent = formatTime(shown);
+      } else {
+        timerEl.textContent = formatTime(shown);
+      }
+    } else {
+      seconds = elapsed;
+      timerEl.classList.remove('warn', 'urgent');
+      if (timerText) {
+        timerText.textContent = formatTime(seconds);
+      } else {
+        timerEl.textContent = formatTime(seconds);
+      }
+    }
   };
   
   updateTimer();
