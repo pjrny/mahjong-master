@@ -1,115 +1,87 @@
 import { isFree } from './engine.js';
 import { renderTile } from './tile-render.js';
 
-export function renderBoard(container, game, opts) {
-  // Clear container
-  container.innerHTML = '';
-  
-  // Create board div
-  const board = document.createElement('div');
-  board.className = 'board';
-  container.appendChild(board);
-  
-  // Fit board to container
-  fitBoard(container, game);
-  
-  // Get all non-removed tiles
-  const tiles = game.tiles.filter(tile => !tile.removed);
-  
-  // Render each tile
-  for (const tile of tiles) {
-    const tileEl = document.createElement('button');
-    tileEl.className = 'tile';
-    tileEl.dataset.uid = tile.uid;
-    
-    // Set tile content
-    tileEl.innerHTML = renderTile(tile, opts.symbolSetId || 'traditional', opts.customMap || {});
-    
-    // Set tile position and size
-    tileEl.style.left = `${tile.x * 0.5}px`;
-    tileEl.style.top = `${tile.y * 0.5}px`;
-    tileEl.style.width = `${2 * 0.5}px`;
-    tileEl.style.height = `${2.6 * 0.5}px`;
-    
-    // Set z-index
-    tileEl.style.zIndex = `${tile.z * 100 + tile.x}`;
-    
-    // Add classes
-    if (isFree(game, tile)) {
-      tileEl.classList.add('free');
-    } else {
-      tileEl.classList.add('blocked');
-    }
-    
-    if (opts.selectedUid === tile.uid) {
-      tileEl.classList.add('selected');
-    }
-    
-    if (opts.hintUids && opts.hintUids.includes(tile.uid)) {
-      tileEl.classList.add('hint');
-    }
-    
-    // Add animation classes
-    if (opts.anim?.deal) {
-      const rowIndex = Math.round(tile.y / 2);
-      tileEl.style.setProperty('--row-delay', `${rowIndex * 10}ms`);
-      tileEl.classList.add('deal');
-    }
-    
-    if (opts.anim?.removingUids?.includes(tile.uid)) {
-      tileEl.classList.add('removing');
-    }
-    
-    if (opts.anim?.undoUids?.includes(tile.uid)) {
-      tileEl.classList.add('undo');
-    }
-    
-    // Add click handler
-    tileEl.addEventListener('click', () => {
-      opts.onTileClick(tile);
-    });
-    
-    board.appendChild(tileEl);
+// Layout coordinates: a tile covers 2 x 2 grid cells. One cell is ux wide and uy tall,
+// with uy = ux * 64/52 so a tile keeps the 52:64 face aspect ratio.
+const ASPECT = 64 / 52;
+
+// Compute cell size and offsets so the whole layout fits the container (no scrolling).
+export function fitBoard(container, game) {
+  const tiles = game.tiles;
+  if (tiles.length === 0) return null;
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, maxZ = 0;
+  for (const t of tiles) {
+    minX = Math.min(minX, t.x); maxX = Math.max(maxX, t.x);
+    minY = Math.min(minY, t.y); maxY = Math.max(maxY, t.y);
+    maxZ = Math.max(maxZ, t.z);
   }
+  const cw = container.clientWidth || Math.max(280, window.innerWidth - 24);
+  const ch = container.clientHeight || Math.max(240, window.innerHeight - 220);
+  const cols = maxX - minX + 2;
+  const rows = maxY - minY + 2;
+  // each z level shifts the tile up/left by a fraction of a cell to fake depth
+  const depth = 0.12;
+  const wUnits = cols + maxZ * depth;
+  const hUnits = rows * ASPECT + maxZ * depth;
+  const ux = Math.floor(Math.min(cw / wUnits, ch / hUnits) * 10) / 10;
+  const uy = ux * ASPECT;
+  const dz = ux * depth;
+  const width = wUnits * ux;
+  const height = hUnits * ux;
+  return { ux, uy, dz, minX, minY, maxZ, width, height, tileW: 2 * ux, tileH: 2 * uy };
 }
 
-export function fitBoard(container, game) {
-  // Get all tiles (including removed ones)
-  const tiles = game.tiles;
-  
-  if (tiles.length === 0) return;
-  
-  // Compute bounds
-  let minX = Infinity;
-  let maxX = -Infinity;
-  let minY = Infinity;
-  let maxY = -Infinity;
-  
-  for (const tile of tiles) {
-    minX = Math.min(minX, tile.x);
-    maxX = Math.max(maxX, tile.x);
-    minY = Math.min(minY, tile.y);
-    maxY = Math.max(maxY, tile.y);
-  }
-  
-  // Calculate unit size
-  const containerWidth = container.clientWidth || window.innerWidth;
-  const containerHeight = container.clientHeight || window.innerHeight;
-  
-  const width = maxX - minX + 4; // Add padding
-  const height = maxY - minY + 4; // Add padding
-  
-  const unit = Math.min(
-    containerWidth / width,
-    containerHeight / height
-  );
-  
-  // Apply to board
-  const board = container.querySelector('.board');
-  if (board) {
-    board.style.width = `${width * unit}px`;
-    board.style.height = `${height * unit}px`;
-    board.style.left = `${minX * unit}px`;
-    board.style.top = `${minY * unit}px`;
+export function renderBoard(container, game, opts) {
+  container.innerHTML = '';
+  const board = document.createElement('div');
+  board.className = 'board' + (opts.noHints ? ' no-hints' : '');
+  container.appendChild(board);
+
+  const fit = fitBoard(container, game);
+  if (!fit) return;
+  const cw = container.clientWidth || window.innerWidth;
+  const ch = container.clientHeight || window.innerHeight;
+  board.style.width = `${fit.width}px`;
+  board.style.height = `${fit.height}px`;
+  board.style.left = `${Math.max(0, (cw - fit.width) / 2)}px`;
+  board.style.top = `${Math.max(0, (ch - fit.height) / 2)}px`;
+  board.style.setProperty('--tw', `${fit.tileW}px`);
+
+  const removing = new Set((opts.anim && opts.anim.removingUids) || []);
+  const invalid = new Set((opts.anim && opts.anim.invalidUids) || []);
+  const undoing = new Set((opts.anim && opts.anim.undoUids) || []);
+  const hints = new Set(opts.hintUids || []);
+  const sorted = game.tiles
+    .filter(t => !t.removed || removing.has(t.uid))
+    .sort((a, b) => a.z - b.z || a.y - b.y || a.x - b.x);
+
+  for (const tile of sorted) {
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.className = 'tile';
+    el.dataset.uid = tile.uid;
+    el.innerHTML = renderTile(tile, opts.symbolSetId || 'traditional', opts.customMap || {});
+    el.style.left = `${(tile.x - fit.minX) * fit.ux + (fit.maxZ - tile.z) * fit.dz}px`;
+    el.style.top = `${(tile.y - fit.minY) * fit.uy + (fit.maxZ - tile.z) * fit.dz}px`;
+    el.style.width = `${fit.tileW}px`;
+    el.style.height = `${fit.tileH}px`;
+    el.style.zIndex = String(tile.z * 100 + Math.round(tile.y) + 1);
+
+    const free = !tile.removed && isFree(game, tile);
+    el.classList.add(free ? 'free' : 'blocked');
+    el.setAttribute('aria-label', `${String(tile.face).replace('-', ' ')}${tile.red ? ' red' : ''}${free ? '' : ', blocked'}`);
+    el.setAttribute('aria-pressed', opts.selectedUid === tile.uid ? 'true' : 'false');
+    if (!free) el.setAttribute('aria-disabled', 'true');
+    if (opts.selectedUid === tile.uid) el.classList.add('selected');
+    if (hints.has(tile.uid)) el.classList.add('hint');
+    if (opts.anim && opts.anim.deal) {
+      el.style.setProperty('--row-delay', `${Math.round(tile.y / 2) * 10}ms`);
+      el.classList.add('deal');
+    }
+    if (removing.has(tile.uid)) el.classList.add('removing');
+    if (invalid.has(tile.uid)) el.classList.add('invalid');
+    if (undoing.has(tile.uid)) el.classList.add('undo');
+    el.addEventListener('click', () => opts.onTileClick(tile));
+    board.appendChild(el);
   }
 }

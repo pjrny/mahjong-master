@@ -1,310 +1,203 @@
-import { createGame, removePair, undo, findHint, shuffleRemaining, getStatus, hintsAllowed, undoAllowed } from './engine.js';
+import { createGame, removePair, undo, findHint, shuffleRemaining, getStatus, hintsAllowed, undoAllowed, isFree, canMatch } from './engine.js';
 import { setupRuleset, onPairRemoved } from './rulesets.js';
 import { renderBoard } from './render.js';
-import { symbolFor } from './symbols.js';
-import { computeScore } from './score.js';
+import { computeScore, formatTime } from './score.js';
 import { mulberry32 } from './rng.js';
-import { showScreen, toast, icon } from './ui.js';
-import { formatTime } from './score.js';
+import { toast, icon } from './ui.js';
 
 let gameInterval = null;
-let currentGame = null;
-let selectedTile = null;
+let teardown = null;
 
+function button(label, iconName, onClick) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'btn';
+  b.appendChild(icon(iconName));
+  b.appendChild(document.createTextNode(label));
+  b.setAttribute('aria-label', label);
+  b.addEventListener('click', onClick);
+  return b;
+}
+
+// opts: { rulesetId, layoutId, seed, difficulty, symbolSetId, customMap, timeLimit?, onFinish(result) }
 export function startGame(opts) {
-  // Clear any existing interval
-  if (gameInterval) {
-    clearInterval(gameInterval);
-  }
+  if (gameInterval) clearInterval(gameInterval);
+  if (teardown) teardown();
 
-  // Clear the game screen
-  const gameScreen = document.getElementById('screen-game');
-  gameScreen.innerHTML = '';
+  const screen = document.getElementById('screen-game');
+  screen.innerHTML = '';
 
-  // Create game
-  currentGame = createGame(opts);
-  setupRuleset(opts.rulesetId, currentGame);
+  const game = createGame(opts);
+  setupRuleset(opts.rulesetId, game, mulberry32(opts.seed + 7));
+  game.bonusScore = game.bonusScore || 0;
+  game.pairsRemoved = 0;
+  game.status = 'playing';
+  const totalPairs = game.tiles.length / 2;
 
-  // Create UI elements
+  let selectedUid = null;
+  let hintUids = null;
+  let finished = false;
+
+  // --- UI ---
   const topBar = document.createElement('div');
   topBar.className = 'topbar';
-  
   const timerEl = document.createElement('div');
   timerEl.className = 'timer';
-  timerEl.appendChild(icon('time'));
+  timerEl.setAttribute('role', 'timer');
+  timerEl.appendChild(icon('icon-time'));
   const timerText = document.createElement('span');
   timerText.className = 'timer-text';
-  timerEl.appendChild(timerText);
   timerText.textContent = '0:00';
-  
+  timerEl.appendChild(timerText);
   const remainingEl = document.createElement('div');
   remainingEl.className = 'remaining';
-  remainingEl.textContent = `${currentGame.tiles.filter(t => !t.removed).length} tiles`;
-  
   const bonusEl = document.createElement('div');
   bonusEl.className = 'bonus';
-  bonusEl.textContent = 'Bonus: 0';
-  
-  topBar.appendChild(timerEl);
-  topBar.appendChild(remainingEl);
-  topBar.appendChild(bonusEl);
-  
+  topBar.append(timerEl, remainingEl, bonusEl);
+
   const boardContainer = document.createElement('div');
   boardContainer.className = 'board-container';
-  
+
   const bottomBar = document.createElement('div');
   bottomBar.className = 'bottombar';
-  
-  const undoBtn = document.createElement('button');
-  undoBtn.className = 'btn';
-  undoBtn.addEventListener('click', () => {
-    if (undoAllowed(currentGame)) {
-      const restored = undo(currentGame);
-      if (restored) {
-        currentGame.undosUsed++;
-        render({ anim: { undoUids: [restored[0].uid, restored[1].uid] } });
-      } else {
-        toast('No moves to undo');
-      }
-    } else {
-      toast('Undo not allowed on this difficulty');
-    }
-  });
-  
-  const hintBtn = document.createElement('button');
-  hintBtn.className = 'btn';
-  hintBtn.addEventListener('click', () => {
-    if (currentGame.hintsUsed < hintsAllowed(currentGame)) {
-      const hint = findHint(currentGame);
-      if (hint) {
-        currentGame.hintsUsed++;
-        render({ hintUids: [hint[0].uid, hint[1].uid] });
-        setTimeout(() => {
-          render();
-        }, 1000);
-      } else {
-        toast('No hint available');
-      }
-    } else {
-      toast('No hints left');
-    }
-  });
-  
-  const shuffleBtn = document.createElement('button');
-  shuffleBtn.className = 'btn';
-  shuffleBtn.addEventListener('click', () => {
-    shuffleRemaining(currentGame, mulberry32(currentGame.seed + currentGame.shuffles + 1));
-    
-    // Add shuffling class to board for 250ms
-    boardContainer.querySelector('.board').classList.add('shuffling');
-    setTimeout(() => {
-      boardContainer.querySelector('.board').classList.remove('shuffling');
-    }, 250);
-    
-    render();
-  });
-  
-  const menuBtn = document.createElement('button');
-  menuBtn.className = 'btn';
-  menuBtn.addEventListener('click', () => {
-    if (gameInterval) {
+
+  function finish(extra) {
+    if (finished) return;
+    finished = true;
+    clearInterval(gameInterval);
+    const seconds = Math.floor((Date.now() - game.startedAt) / 1000);
+    const { baseScore, breakdown } = computeScore({
+      pairsRemoved: game.pairsRemoved, totalPairs, seconds,
+      hintsUsed: game.hintsUsed, undosUsed: game.undosUsed,
+      difficulty: opts.difficulty, won: !!extra.won
+    });
+    const bonusScore = game.bonusScore || 0;
+    opts.onFinish({
+      won: false, quit: false, timeUp: false, ...extra,
+      seconds, game, base: baseScore, baseScore, bonusScore, total: baseScore + bonusScore, breakdown
+    });
+  }
+
+  bottomBar.append(
+    button('Undo', 'undo', () => {
+      if (finished) return;
+      if (!undoAllowed(game)) { toast('Undo is not allowed on this difficulty'); return; }
+      const restored = undo(game);
+      if (!restored) { toast('Nothing to undo'); return; }
+      game.undosUsed++;
+      game.pairsRemoved = Math.max(0, game.pairsRemoved - 1);
+      selectedUid = null; hintUids = null;
+      render({ anim: { undoUids: restored.map(t => t.uid) } });
+    }),
+    button('Hint', 'hint', () => {
+      if (finished) return;
+      if (game.hintsUsed >= hintsAllowed(game)) { toast(hintsAllowed(game) === 0 ? 'No hints in this mode' : 'No hints left'); return; }
+      const hint = findHint(game);
+      if (!hint) { toast('No moves left - try Shuffle'); return; }
+      game.hintsUsed++;
+      selectedUid = null;
+      hintUids = [hint[0].uid, hint[1].uid];
+      render();
+    }),
+    button('Shuffle', 'shuffle', () => {
+      if (finished) return;
+      shuffleRemaining(game, mulberry32(game.seed + game.shuffles + 1));
+      selectedUid = null; hintUids = null;
+      render();
+      const b = boardContainer.querySelector('.board');
+      if (b) { b.classList.add('shuffling'); setTimeout(() => b.classList.remove('shuffling'), 250); }
+    }),
+    button('Menu', 'home', () => {
+      if (finished) return;
+      finished = true;
       clearInterval(gameInterval);
-    }
-    opts.onFinish({ won: false, quit: true, seconds: Math.floor((Date.now() - currentGame.startedAt) / 1000), game: currentGame });
-  });
-  
-  undoBtn.appendChild(icon('undo', 'Undo'));
-  undoBtn.appendChild(document.createTextNode('Undo'));
-  undoBtn.setAttribute('aria-label', 'Undo');
-  
-  hintBtn.appendChild(icon('hint', 'Hint'));
-  hintBtn.appendChild(document.createTextNode('Hint'));
-  hintBtn.setAttribute('aria-label', 'Hint');
-  
-  shuffleBtn.appendChild(icon('shuffle', 'Shuffle'));
-  shuffleBtn.appendChild(document.createTextNode('Shuffle'));
-  shuffleBtn.setAttribute('aria-label', 'Shuffle');
-  
-  menuBtn.appendChild(icon('home', 'Menu'));
-  menuBtn.appendChild(document.createTextNode('Menu'));
-  menuBtn.setAttribute('aria-label', 'Menu');
-  
-  bottomBar.appendChild(undoBtn);
-  bottomBar.appendChild(hintBtn);
-  bottomBar.appendChild(shuffleBtn);
-  bottomBar.appendChild(menuBtn);
-  
-  gameScreen.appendChild(topBar);
-  gameScreen.appendChild(boardContainer);
-  gameScreen.appendChild(bottomBar);
-  
-  // Start timer
-  let seconds = 0;
+      opts.onFinish({
+        won: false, quit: true, seconds: Math.floor((Date.now() - game.startedAt) / 1000),
+        game, base: 0, baseScore: 0, bonusScore: game.bonusScore || 0, total: 0, breakdown: null
+      });
+    })
+  );
+  screen.append(topBar, boardContainer, bottomBar);
+
+  // --- timer (61a icon, 61b css classes, 61c countdown) ---
   const updateTimer = () => {
-    const elapsed = Math.floor((Date.now() - currentGame.startedAt) / 1000);
-    
+    const elapsed = Math.floor((Date.now() - game.startedAt) / 1000);
     if (typeof opts.timeLimit === 'number' && opts.timeLimit > 0) {
       const shown = Math.max(0, opts.timeLimit - elapsed);
       timerEl.classList.toggle('warn', shown < 30);
       timerEl.classList.toggle('urgent', shown < 10);
-      if (timerText) {
-        timerText.textContent = formatTime(shown);
-      } else {
-        timerEl.textContent = formatTime(shown);
+      timerText.textContent = formatTime(shown);
+      if (shown === 0 && !finished) {
+        game.status = 'timeup';
+        finish({ timeUp: true });
       }
     } else {
-      seconds = elapsed;
       timerEl.classList.remove('warn', 'urgent');
-      if (timerText) {
-        timerText.textContent = formatTime(seconds);
-      } else {
-        timerEl.textContent = formatTime(seconds);
-      }
+      timerText.textContent = formatTime(elapsed);
     }
   };
-  
   updateTimer();
   gameInterval = setInterval(updateTimer, 1000);
-  
-  // Render initial board
-  render({ anim: { deal: true } });
-  
-  function render(extraOpts = {}) {
-    const symbolSetId = opts.symbolSetId;
-    const customMap = opts.customMap || {};
-    
-    // Add no-hints class for expert difficulty
-    if (opts.difficulty === 'expert') {
-      boardContainer.classList.add('no-hints');
-    }
-    
-    renderBoard(boardContainer, currentGame, {
-      symbolSetId: symbolSetId,
-      customMap: customMap,
-      selectedUid: selectedTile ? selectedTile.uid : null,
-      hintUids: extraOpts.hintUids || null,
-      anim: extraOpts.anim || null,
-      onTileClick: (tile) => {
-        if (selectedTile === null) {
-          // Select first tile
-          selectedTile = tile;
-        } else if (selectedTile.uid === tile.uid) {
-          // Deselect if clicking the same tile
-          selectedTile = null;
-        } else {
-          // Try to match tiles
-          if (removePair(currentGame, selectedTile, tile)) {
-            // Match found - remove tiles
-            const events = onPairRemoved(opts.rulesetId, currentGame, selectedTile, tile);
-            
-            // Add removing class and re-render after delay
-            render({ 
-              selectedUid: null,
-              anim: { removingUids: [selectedTile.uid, tile.uid] }
-            });
-            
-            setTimeout(() => {
-              render();
-              
-              // Show any events
-              if (events && events.length > 0) {
-                toast(events.join(', '));
-              }
-              
-              // Update bonus score display
-              updateBonusDisplay();
-              
-              // Check game status
-              const status = getStatus(currentGame);
-              if (status === 'won') {
-                if (gameInterval) {
-                  clearInterval(gameInterval);
-                }
-                const baseScore = computeScore({
-                  pairsRemoved: currentGame.history.length,
-                  totalPairs: currentGame.tiles.length / 2,
-                  seconds,
-                  hintsUsed: currentGame.hintsUsed,
-                  undosUsed: currentGame.undosUsed,
-                  difficulty: opts.difficulty,
-                  won: true
-                });
-                opts.onFinish({ 
-                  won: true, 
-                  seconds, 
-                  game: currentGame, 
-                  base: baseScore 
-                });
-              } else if (status === 'stuck') {
-                toast('No moves left - shuffle or undo');
-              }
-            }, 180);
-          } else {
-            // Not a match - select new tile
-            selectedTile = tile;
-            
-            // Add invalid class to both tiles for 200ms
-            render({ 
-              selectedUid: null,
-              anim: { 
-                removingUids: [selectedTile.uid, tile.uid],
-                invalid: true
-              } 
-            });
-            
-            setTimeout(() => {
-              render();
-            }, 200);
-          }
-        }
-      }
+
+  // --- board ---
+  function render(extra = {}) {
+    renderBoard(boardContainer, game, {
+      symbolSetId: opts.symbolSetId,
+      customMap: opts.customMap || {},
+      noHints: opts.difficulty === 'expert',
+      selectedUid,
+      hintUids,
+      anim: extra.anim || null,
+      onTileClick
     });
-    
-    // Update remaining tiles display
-    const remaining = currentGame.tiles.filter(t => !t.removed).length;
-    remainingEl.textContent = `${remaining} tiles`;
-    
-    // Add aria-labels to tile buttons
-    const board = boardContainer.querySelector('.board');
-    if (board) {
-      const tileButtons = board.querySelectorAll('.tile-button');
-      tileButtons.forEach(button => {
-        const tileUid = button.dataset.uid;
-        const tile = currentGame.tiles.find(t => t.uid === tileUid);
-        if (tile) {
-          // Get the face description for aria-label
-          let label = '';
-          if (tile.face.startsWith('flower') || tile.face.startsWith('season')) {
-            label = `${tile.face}`;
-          } else {
-            const symbol = symbolFor(tile.face, symbolSetId, customMap);
-            label = `${symbol} ${tile.face}`;
-          }
-          
-          button.setAttribute('aria-label', label);
-          
-          // Add aria-pressed for selected tiles
-          if (selectedTile && selectedTile.uid === tileUid) {
-            button.setAttribute('aria-pressed', 'true');
-          } else {
-            button.setAttribute('aria-pressed', 'false');
-          }
-          
-          // Add aria-disabled for blocked tiles
-          if (tile.removed || !tile.free) {
-            button.setAttribute('aria-disabled', 'true');
-          } else {
-            button.removeAttribute('aria-disabled');
-          }
-        }
-      });
+    remainingEl.textContent = `${game.tiles.filter(t => !t.removed).length} tiles`;
+    bonusEl.textContent = `Bonus: ${game.bonusScore || 0}`;
+  }
+
+  function onTileClick(tile) {
+    if (finished || tile.removed) return;
+    if (!isFree(game, tile)) { toast('That tile is blocked'); return; }
+    hintUids = null;
+    const first = selectedUid === null ? null : game.tiles.find(t => t.uid === selectedUid);
+    if (!first) { selectedUid = tile.uid; render(); return; }
+    if (first.uid === tile.uid) { selectedUid = null; render(); return; }
+    if (canMatch(game, first, tile) && removePair(game, first, tile)) {
+      game.pairsRemoved++;
+      selectedUid = null;
+      const res = onPairRemoved(opts.rulesetId, game, first, tile) || {};
+      if (res.events && res.events.length) toast(res.events.join(', '));
+      render({ anim: { removingUids: [first.uid, tile.uid] } });
+      setTimeout(() => {
+        if (finished) return;
+        render();
+        const status = getStatus(game);
+        if (status === 'won') { game.status = 'won'; finish({ won: true }); }
+        else if (status === 'stuck') toast('No moves left - use Shuffle or Undo');
+      }, 180);
+    } else {
+      // not a match: shake both, keep the newly tapped tile selected
+      selectedUid = tile.uid;
+      render({ anim: { invalidUids: [first.uid, tile.uid] } });
     }
   }
-  
-  function updateBonusDisplay() {
-    // This would be updated based on bonus events from onPairRemoved
-    // For now, we'll just show the current bonus score
-    const bonus = currentGame.history.length * 10; // Placeholder calculation
-    bonusEl.textContent = `Bonus: ${bonus}`;
-  }
+
+  // re-fit when the screen becomes visible (it is hidden while the game is created) or the viewport changes
+  const onScreen = (e) => { if (e.detail && e.detail.id === 'game' && !finished) render(); };
+  let resizeTimer = null;
+  const onResize = () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { if (!finished) render(); }, 120); };
+  document.addEventListener('mm:screen', onScreen);
+  window.addEventListener('resize', onResize);
+  teardown = () => {
+    finished = true;
+    document.removeEventListener('mm:screen', onScreen);
+    window.removeEventListener('resize', onResize);
+  };
+
+  render({ anim: { deal: true } });
+}
+
+export function stopGame() {
+  if (gameInterval) clearInterval(gameInterval);
+  if (teardown) teardown();
+  teardown = null;
 }
