@@ -31,7 +31,11 @@ export function startGame(opts) {
   
   const timerEl = document.createElement('div');
   timerEl.className = 'timer';
-  timerEl.textContent = '0:00';
+  timerEl.appendChild(icon('time'));
+  const timerText = document.createElement('span');
+  timerText.className = 'timer-text';
+  timerEl.appendChild(timerText);
+  timerText.textContent = '0:00';
   
   const remainingEl = document.createElement('div');
   remainingEl.className = 'remaining';
@@ -138,7 +142,7 @@ export function startGame(opts) {
   let seconds = 0;
   const updateTimer = () => {
     seconds = Math.floor((Date.now() - currentGame.startedAt) / 1000);
-    timerEl.textContent = formatTime(seconds);
+    timerText.textContent = formatTime(seconds);
   };
   
   updateTimer();
