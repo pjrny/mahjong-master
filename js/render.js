@@ -49,6 +49,21 @@ export function renderBoard(container, game, opts) {
       tileEl.classList.add('hint');
     }
     
+    // Add animation classes
+    if (opts.anim?.deal) {
+      const rowIndex = Math.round(tile.y / 2);
+      tileEl.style.setProperty('--row-delay', `${rowIndex * 10}ms`);
+      tileEl.classList.add('deal');
+    }
+    
+    if (opts.anim?.removingUids?.includes(tile.uid)) {
+      tileEl.classList.add('removing');
+    }
+    
+    if (opts.anim?.undoUids?.includes(tile.uid)) {
+      tileEl.classList.add('undo');
+    }
+    
     // Add click handler
     tileEl.addEventListener('click', () => {
       opts.onTileClick(tile);

@@ -58,7 +58,7 @@ export function startGame(opts) {
       const restored = undo(currentGame);
       if (restored) {
         currentGame.undosUsed++;
-        render();
+        render({ anim: { undoUids: [restored[0].uid, restored[1].uid] } });
       } else {
         toast('No moves to undo');
       }
@@ -90,6 +90,13 @@ export function startGame(opts) {
   shuffleBtn.className = 'btn';
   shuffleBtn.addEventListener('click', () => {
     shuffleRemaining(currentGame, mulberry32(currentGame.seed + currentGame.shuffles + 1));
+    
+    // Add shuffling class to board for 250ms
+    boardContainer.querySelector('.board').classList.add('shuffling');
+    setTimeout(() => {
+      boardContainer.querySelector('.board').classList.remove('shuffling');
+    }, 250);
+    
     render();
   });
   
@@ -134,7 +141,7 @@ export function startGame(opts) {
   gameInterval = setInterval(updateTimer, 1000);
   
   // Render initial board
-  render();
+  render({ anim: { deal: true } });
   
   function render(extraOpts = {}) {
     const symbolSetId = opts.symbolSetId;
@@ -150,6 +157,7 @@ export function startGame(opts) {
       customMap: customMap,
       selectedUid: selectedTile ? selectedTile.uid : null,
       hintUids: extraOpts.hintUids || null,
+      anim: extraOpts.anim || null,
       onTileClick: (tile) => {
         if (selectedTile === null) {
           // Select first tile
@@ -164,7 +172,10 @@ export function startGame(opts) {
             const events = onPairRemoved(opts.rulesetId, currentGame, selectedTile, tile);
             
             // Add removing class and re-render after delay
-            render({ selectedUid: null });
+            render({ 
+              selectedUid: null,
+              anim: { removingUids: [selectedTile.uid, tile.uid] }
+            });
             
             setTimeout(() => {
               render();
@@ -201,11 +212,23 @@ export function startGame(opts) {
               } else if (status === 'stuck') {
                 toast('No moves left - shuffle or undo');
               }
-            }, 150);
+            }, 180);
           } else {
             // Not a match - select new tile
             selectedTile = tile;
-            render();
+            
+            // Add invalid class to both tiles for 200ms
+            render({ 
+              selectedUid: null,
+              anim: { 
+                removingUids: [selectedTile.uid, tile.uid],
+                invalid: true
+              } 
+            });
+            
+            setTimeout(() => {
+              render();
+            }, 200);
           }
         }
       }
