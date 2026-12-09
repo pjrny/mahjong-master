@@ -96,6 +96,8 @@ export function refreshHome() {
       }
     }, [icon(item.id, item.label), item.label]);
     
+    // Add aria-label to button for accessibility
+    button.setAttribute('aria-label', item.label);
     homeMenu.appendChild(button);
   });
 }
@@ -138,6 +140,9 @@ document.addEventListener('DOMContentLoaded', () => {
         class: 'btn back-button',
         onclick: goHome
       }, [icon('back', 'Back'), 'Back']);
+    
+      // Add aria-label to back button for accessibility
+      backButton.setAttribute('aria-label', 'Back');
       
       screen.appendChild(backButton);
     }

@@ -36,6 +36,7 @@ export function toast(message, ms = 2000) {
   const toast = document.getElementById('toast');
   toast.textContent = message;
   toast.classList.add('show');
+  toast.setAttribute('role', 'status');
   
   setTimeout(() => {
     toast.classList.remove('show');
