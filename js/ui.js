@@ -6,15 +6,14 @@ export function showScreen(id) {
   target.hidden = false;
   // let screens (settings) rebuild first; the Back button is added afterwards
   document.dispatchEvent(new CustomEvent('mm:screen', { detail: { id } }));
-  // every sub-screen (not home / game) gets a Back button as its last child; screens that
-  // rebuild their content with innerHTML would otherwise lose it
-  if (id !== 'home' && id !== 'game') {
-    let back = target.querySelector(':scope > .back-button');
-    if (!back) {
-      back = el('button', { class: 'btn back-button', type: 'button', 'aria-label': 'Back', onclick: goHome }, [icon('back'), 'Back']);
-    }
-    target.appendChild(back);
+  // One shared Back button lives after the screens (screens rebuild their content with innerHTML,
+  // so a button inside a screen would be wiped). It is shown on every sub-screen except home/game.
+  let back = document.getElementById('back-button');
+  if (!back) {
+    back = el('button', { class: 'btn back-button', id: 'back-button', type: 'button', 'aria-label': 'Back', onclick: goHome }, [icon('back'), 'Back']);
+    document.getElementById('app').appendChild(back);
   }
+  back.hidden = (id === 'home' || id === 'game');
   const main = document.getElementById('app');
   if (main) main.scrollTop = 0;
   window.scrollTo(0, 0);

@@ -132,21 +132,6 @@ document.addEventListener('DOMContentLoaded', () => {
     refreshHome();
   });
   
-  // Add back buttons to all non-home screens (only if not already present)
-  document.querySelectorAll('.screen:not(#screen-home)').forEach(screen => {
-    // Check if back button already exists to prevent duplicates
-    if (!screen.querySelector('.back-button')) {
-      const backButton = el('button', { 
-        class: 'btn back-button',
-        onclick: goHome
-      }, [icon('back', 'Back'), 'Back']);
-    
-      // Add aria-label to back button for accessibility
-      backButton.setAttribute('aria-label', 'Back');
-      
-      screen.appendChild(backButton);
-    }
-  });
 });
 
 // Register service worker

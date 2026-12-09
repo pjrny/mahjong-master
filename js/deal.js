@@ -56,9 +56,9 @@ export function generateDeal(positions, pool, rng) {
   }
 
   // Shuffle each group and form pairs
-  const pairs = [];
+  let pairs = [];
   for (const group in groups) {
-    shuffle(groups[group], rng);
+    groups[group] = shuffle(groups[group], rng); // shuffle() returns a new array
     for (let i = 0; i < groups[group].length; i += 2) {
       if (i + 1 < groups[group].length) {
         pairs.push([groups[group][i], groups[group][i + 1]]);
@@ -66,15 +66,12 @@ export function generateDeal(positions, pool, rng) {
     }
   }
 
-  // If we have more positions than pairs, throw an error
-  if (positions.length < pairs.length * 2) {
-    throw new Error('Not enough positions for the pool size');
+  // More positions than tiles is an error; more tiles than positions (small layouts): keep a random subset of pairs
+  if (positions.length > pairs.length * 2) {
+    throw new Error('Not enough tiles for the layout positions');
   }
-
-  // If we have more pairs than positions, shuffle and keep only required pairs
-  if (pairs.length * 2 < positions.length) {
-    shuffle(pairs, rng);
-    pairs.length = positions.length / 2;
+  if (pairs.length * 2 > positions.length) {
+    pairs = shuffle(pairs, rng).slice(0, positions.length / 2);
   }
 
   // Simulate play on the positions
@@ -115,8 +112,10 @@ export function generateDeal(positions, pool, rng) {
     const idx1 = remaining.findIndex(p => p.x === p1.x && p.y === p1.y && p.z === p1.z);
     const idx2 = remaining.findIndex(p => p.x === p2.x && p.y === p2.y && p.z === p2.z);
     
-    if (idx1 !== -1) remaining.splice(idx1, 1);
-    if (idx2 !== -1) remaining.splice(idx2, 1);
+    // remove the higher index first so the lower index stays valid
+    for (const idx of [idx1, idx2].sort((a, b) => b - a)) {
+      if (idx !== -1) remaining.splice(idx, 1);
+    }
   }
 
   // If we still have too many restarts, throw an error

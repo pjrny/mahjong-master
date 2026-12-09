@@ -422,3 +422,4 @@ body { height: 100dvh; overflow: hidden; }
 .btn.selected { border: 2px solid var(--gold); background: var(--gold-light); }
 .warning { color: var(--red); font-weight: 600; margin: 8px 0; }
 .achievement { padding: 8px 0; }
+.back-button[hidden]{display:none}

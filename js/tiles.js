@@ -70,39 +70,12 @@ export function buildPool(rulesetId) {
     }
   }
   
-  // Handle red fives for riichi
+  // Riichi: no flowers/seasons (not added above); one of the four fives per suit is a red five
   if (rulesetId === 'riichi') {
-    // Remove regular 5s and add red ones
-    const newPool = [];
-    for (const tile of pool) {
-      if (tile.face.includes('-5')) {
-        // Replace regular 5 with red 5 (only one per suit)
-        const suit = tile.face.split('-')[0];
-        const hasRedFive = newPool.some(t => t.face.startsWith(`${suit}-5`) && t.red);
-        if (!hasRedFive) {
-          newPool.push({ ...tile, red: true });
-        } else {
-          // Skip regular 5s
-        }
-      } else {
-        newPool.push(tile);
-      }
-    }
-    
-    // Ensure exactly one red five per suit
     for (const suit of SUITS) {
-      const hasRedFive = newPool.some(t => t.face.startsWith(`${suit}-5`) && t.red);
-      if (!hasRedFive) {
-        // Find a regular 5 and make it red
-        const index = newPool.findIndex(t => t.face === `${suit}-5`);
-        if (index !== -1) {
-          newPool[index].red = true;
-        }
-      }
+      const first = pool.find(t => t.face === `${suit}-5` && !t.red);
+      if (first) first.red = true;
     }
-    
-    pool.length = 0;
-    pool.push(...newPool);
   }
   
   return pool;
