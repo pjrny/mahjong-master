@@ -4,6 +4,7 @@ export function showScreen(id) {
   });
   document.getElementById(`screen-${id}`).hidden = false;
   window.scrollTo(0, 0);
+  document.dispatchEvent(new CustomEvent('mm:screen', { detail: { id } }));
 }
 
 export function el(tag, attrs = {}, ...children) {
@@ -21,13 +22,14 @@ export function el(tag, attrs = {}, ...children) {
     }
   });
   
-  children.forEach(child => {
-    if (typeof child === 'string') {
-      element.appendChild(document.createTextNode(child));
-    } else {
-      element.appendChild(child);
-    }
-  });
+  // children may be nodes, strings/numbers, null/false (skipped) or arrays of those
+  const add = (child) => {
+    if (child === null || child === undefined || child === false) return;
+    if (Array.isArray(child)) { child.forEach(add); return; }
+    if (typeof child === 'object') { element.appendChild(child); return; }
+    element.appendChild(document.createTextNode(String(child)));
+  };
+  children.forEach(add);
   
   return element;
 }
@@ -54,7 +56,7 @@ export function icon(name, label) {
   svg.classList.add('icon');
   
   const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
-  use.setAttribute('href', `./assets/icons/icons.svg#${name}`);
+  use.setAttribute('href', `./assets/icons/icons.svg#${name.startsWith('icon-') ? name : 'icon-' + name}`);
   
   svg.appendChild(use);
   

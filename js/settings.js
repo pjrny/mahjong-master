@@ -240,13 +240,9 @@ export function initSettings() {
   render();
   
   // Update when screen is shown
-  const originalShowScreen = showScreen;
-  showScreen = function(id) {
-    if (id === 'settings') {
-      render();
-    }
-    return originalShowScreen.call(this, id);
-  };
+  document.addEventListener('mm:screen', (e) => {
+    if (e.detail && e.detail.id === 'settings') render();
+  });
 }
 
 export function applyAnimationSetting() {

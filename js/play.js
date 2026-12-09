@@ -3,7 +3,7 @@ import { startGame } from './game-screen.js';
 import { showScreen, toast } from './ui.js';
 import { getLayout } from './layouts.js';
 import { addXp, xpForResult } from './progress.js';
-import { checkAchievements } from './achievements.js';
+import { checkAchievements, ACHIEVEMENTS } from './achievements.js';
 import { evaluateCard } from './cards.js';
 
 export function playNew(options = {}) {

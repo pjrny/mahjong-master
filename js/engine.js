@@ -1,4 +1,4 @@
-import { buildPool } from './tiles.js';
+import { buildPool, tilesMatch } from './tiles.js';
 import { getLayout } from './layouts.js';
 import { generateDeal } from './deal.js';
 import { mulberry32 } from './rng.js';

@@ -1,4 +1,4 @@
-import { showScreen, el, toast, clear, goHome } from './ui.js';
+import { showScreen, el, toast, clear, goHome, icon } from './ui.js';
 import { playNew } from './play.js';
 import { renderRankBar } from './progress.js';
 import { initRaces } from './races.js';
