@@ -112,9 +112,9 @@ export function applySeasonBanner() {
       ['seasonal-spring', 'seasonal-summer', 'seasonal-halloween', 'seasonal-winter'].includes(state.settings.americanCard)) {
     
     const season = state.settings.americanCard.split('-')[1]; // Extract spring/summer/halloween/winter
-    document.body.style.setProperty('--banner-img', `url('./assets/backgrounds/bg-season-${season}.svg')`);
+    document.body.style.setProperty('--banner-img', `url('../assets/backgrounds/bg-season-${season}.svg')`);
   } else {
-    document.body.style.setProperty('--banner-img', `url('./assets/backgrounds/bg-cream.svg')`);
+    document.body.style.setProperty('--banner-img', `url('../assets/backgrounds/bg-cream.svg')`);
   }
 }
 

@@ -408,3 +408,17 @@ body { height: 100dvh; overflow: hidden; }
 .tile .tile-text { font-weight: 800; }
 .tile.selected { box-shadow: 0 0 0 2px var(--gold), 0 2px 4px rgba(0,0,0,.2); }
 .overlay .card { max-height: 90vh; overflow-y: auto; }
+.section { margin-bottom: 16px; }
+.section h3 { margin: 12px 0 8px; color: var(--jade-dark); }
+.symbol-select { width: 100%; min-height: 48px; font-size: 16px; padding: 0 8px; border-radius: 12px; border: 1px solid #D9CFAF; background: var(--paper); color: var(--ink); }
+.symbol-preview-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.symbol-preview-tile { position: relative; width: 52px; height: 64px; background: var(--tile-face); border: 1px solid #D9CFAF; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 700; overflow: hidden; --tw: 52px; }
+.symbol-preview-tile .tile-face { width: 100%; height: 100%; }
+.symbol-preview-tile .tile-emoji { font-size: 28px; }
+.symbol-preview-tile .tile-custom { font-size: 16px; }
+.custom-mapping-row { display: flex; align-items: center; gap: 10px; margin: 6px 0; }
+.custom-mapping-label { flex: 1; font-size: 14px; }
+.custom-mapping-input { width: 80px; min-height: 44px; font-size: 18px; text-align: center; border-radius: 10px; border: 1px solid #D9CFAF; }
+.btn.selected { border: 2px solid var(--gold); background: var(--gold-light); }
+.warning { color: var(--red); font-weight: 600; margin: 8px 0; }
+.achievement { padding: 8px 0; }

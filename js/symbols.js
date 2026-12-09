@@ -52,15 +52,18 @@ export function canonicalFaces() {
  */
 export function symbolFor(face, setId, customMap = {}) {
   if (setId === 'custom') {
-    if (customMap[face] && customMap[face].trim() !== '') {
-      return customMap[face].trim();
+    const own = customMap[face] || customMap[face.startsWith('flower-') ? 'flower' : face.startsWith('season-') ? 'season' : face];
+    if (own && own.trim() !== '') {
+      return own.trim();
     }
     // Fall back to traditional for custom set
     setId = 'traditional';
   }
   
+  // flower-1..4 and season-1..4 share one symbol per group (they match each other)
+  const group = face.startsWith('flower-') ? 'flower' : face.startsWith('season-') ? 'season' : face;
   const canonical = canonicalFaces();
-  const index = canonical.indexOf(face);
+  const index = canonical.indexOf(group);
   
   if (index === -1) {
     // Should not happen with valid inputs, but just in case
@@ -122,7 +125,7 @@ export function symbolFor(face, setId, customMap = {}) {
         '🐶', '🐱', '🐭', '🐹', '🐰', '🦊', '🐻', '🐼', 
         '🐨', '🐯', '🦁', '🐮', '🐷', '🐸', '🐵', '🐔',
         '🐧', '🐦', '🐤', '🦄', '🐝', '🦋', '🐢', '🐍',
-        '🦖', '🦕', '🐙', '🦑', '🦀', '🦞', '🦐', '🦀',
+        '🦖', '🦕', '🐙', '🦑', '🦀', '🦞', '🦐', '🦉',
         '🐬', '🐳', '🐋', '🦈'
       ];
       return animals[index] || '';
@@ -132,7 +135,8 @@ export function symbolFor(face, setId, customMap = {}) {
         '🍎', '🍊', '🍋', '🍌', '🍉', '🍇', '🍓', '🫐',
         '🍈', '🍒', '🍑', '🥭', '🍍', '🥥', '🥝', '🍅',
         '🍆', '🥑', '🥦', '🥬', '🥒', '🌶', '🫑', '🌽',
-        '🥕', '🧄', '🧅', '🥔', '🍠', '🥐', '🥯', '🍞'
+        '🥕', '🧄', '🧅', '🥔', '🍠', '🥐', '🥯', '🍞',
+        '🧀', '🥨', '🍩', '🍪'
       ];
       return emojis[index] || '';
       

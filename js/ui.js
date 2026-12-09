@@ -4,6 +4,8 @@ export function showScreen(id) {
   });
   const target = document.getElementById(`screen-${id}`);
   target.hidden = false;
+  // let screens (settings) rebuild first; the Back button is added afterwards
+  document.dispatchEvent(new CustomEvent('mm:screen', { detail: { id } }));
   // every sub-screen (not home / game) gets a Back button as its last child; screens that
   // rebuild their content with innerHTML would otherwise lose it
   if (id !== 'home' && id !== 'game') {
@@ -16,14 +18,13 @@ export function showScreen(id) {
   const main = document.getElementById('app');
   if (main) main.scrollTop = 0;
   window.scrollTo(0, 0);
-  document.dispatchEvent(new CustomEvent('mm:screen', { detail: { id } }));
 }
 
 export function el(tag, attrs = {}, ...children) {
   const element = document.createElement(tag);
   
   Object.entries(attrs).forEach(([key, value]) => {
-    if (key === 'class') {
+    if (key === 'class' || key === 'className') {
       element.className = value;
     } else if (key.startsWith('on')) {
       element.addEventListener(key.substring(2), value);

@@ -61,7 +61,7 @@ export function renderTile(tile, symbolSet, customMap = {}) {
   }
   
   if (symbolSet === 'custom') {
-    const customText = customMap[face];
+    const customText = customMap[face] || customMap[face.startsWith('flower-') ? 'flower' : face.startsWith('season-') ? 'season' : face];
     if (customText && customText.trim() !== '') {
       return `<span class="tile-custom">${customText.trim().substring(0, 8)}</span>`;
     }

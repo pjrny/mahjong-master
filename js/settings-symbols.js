@@ -1,6 +1,7 @@
 import { SYMBOL_SETS } from './symbols.js';
 import { loadState, updateState } from './storage.js';
 import { canonicalFaces } from './symbols.js';
+import { renderTile } from './tile-render.js';
 
 export function renderSymbolSettings(container) {
   const state = loadState();
@@ -68,16 +69,9 @@ export function renderSymbolSettings(container) {
     const tile = document.createElement('div');
     tile.className = 'symbol-preview-tile';
     
-    const symbol = state.settings.symbolSet[currentVariation] === 'custom' 
-      ? (state.settings.customMaps[currentVariation][face] || '?')
-      : '';
-    
-    if (symbol) {
-      tile.textContent = symbol;
-    } else {
-      // Use symbolFor for non-custom
-      tile.textContent = '?';
-    }
+    // render exactly what the board will show for this set
+    tile.innerHTML = renderTile({ face }, state.settings.symbolSet[currentVariation], state.settings.customMaps[currentVariation] || {});
+    tile.setAttribute('aria-label', face.replace('-', ' '));
     
     previewRow.appendChild(tile);
   });
