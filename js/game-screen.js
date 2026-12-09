@@ -4,7 +4,7 @@ import { renderBoard } from './render.js';
 import { symbolFor } from './symbols.js';
 import { computeScore } from './score.js';
 import { mulberry32 } from './rng.js';
-import { showScreen, toast } from './ui.js';
+import { showScreen, toast, icon } from './ui.js';
 import { formatTime } from './score.js';
 
 let gameInterval = null;
@@ -111,15 +111,19 @@ export function startGame(opts) {
   
   undoBtn.appendChild(icon('undo', 'Undo'));
   undoBtn.appendChild(document.createTextNode('Undo'));
+  undoBtn.setAttribute('aria-label', 'Undo');
   
   hintBtn.appendChild(icon('hint', 'Hint'));
   hintBtn.appendChild(document.createTextNode('Hint'));
+  hintBtn.setAttribute('aria-label', 'Hint');
   
   shuffleBtn.appendChild(icon('shuffle', 'Shuffle'));
   shuffleBtn.appendChild(document.createTextNode('Shuffle'));
+  shuffleBtn.setAttribute('aria-label', 'Shuffle');
   
   menuBtn.appendChild(icon('home', 'Menu'));
   menuBtn.appendChild(document.createTextNode('Menu'));
+  menuBtn.setAttribute('aria-label', 'Menu');
   
   bottomBar.appendChild(undoBtn);
   bottomBar.appendChild(hintBtn);
@@ -237,6 +241,42 @@ export function startGame(opts) {
     // Update remaining tiles display
     const remaining = currentGame.tiles.filter(t => !t.removed).length;
     remainingEl.textContent = `${remaining} tiles`;
+    
+    // Add aria-labels to tile buttons
+    const board = boardContainer.querySelector('.board');
+    if (board) {
+      const tileButtons = board.querySelectorAll('.tile-button');
+      tileButtons.forEach(button => {
+        const tileUid = button.dataset.uid;
+        const tile = currentGame.tiles.find(t => t.uid === tileUid);
+        if (tile) {
+          // Get the face description for aria-label
+          let label = '';
+          if (tile.face.startsWith('flower') || tile.face.startsWith('season')) {
+            label = `${tile.face}`;
+          } else {
+            const symbol = symbolFor(tile.face, symbolSetId, customMap);
+            label = `${symbol} ${tile.face}`;
+          }
+          
+          button.setAttribute('aria-label', label);
+          
+          // Add aria-pressed for selected tiles
+          if (selectedTile && selectedTile.uid === tileUid) {
+            button.setAttribute('aria-pressed', 'true');
+          } else {
+            button.setAttribute('aria-pressed', 'false');
+          }
+          
+          // Add aria-disabled for blocked tiles
+          if (tile.removed || !tile.free) {
+            button.setAttribute('aria-disabled', 'true');
+          } else {
+            button.removeAttribute('aria-disabled');
+          }
+        }
+      });
+    }
   }
   
   function updateBonusDisplay() {

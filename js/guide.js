@@ -86,6 +86,7 @@ export function showGuide({ force = false }) {
   
   const dotsContainer = document.createElement('div');
   dotsContainer.className = 'dots';
+  dotsContainer.setAttribute('aria-hidden', 'true');
   
   slides.forEach((_, index) => {
     const dot = document.createElement('span');
