@@ -2,7 +2,19 @@ export function showScreen(id) {
   document.querySelectorAll('.screen').forEach(screen => {
     screen.hidden = true;
   });
-  document.getElementById(`screen-${id}`).hidden = false;
+  const target = document.getElementById(`screen-${id}`);
+  target.hidden = false;
+  // every sub-screen (not home / game) gets a Back button as its last child; screens that
+  // rebuild their content with innerHTML would otherwise lose it
+  if (id !== 'home' && id !== 'game') {
+    let back = target.querySelector(':scope > .back-button');
+    if (!back) {
+      back = el('button', { class: 'btn back-button', type: 'button', 'aria-label': 'Back', onclick: goHome }, [icon('back'), 'Back']);
+    }
+    target.appendChild(back);
+  }
+  const main = document.getElementById('app');
+  if (main) main.scrollTop = 0;
   window.scrollTo(0, 0);
   document.dispatchEvent(new CustomEvent('mm:screen', { detail: { id } }));
 }
@@ -83,4 +95,5 @@ export function iconButton(name, text, onClick) {
 
 export function goHome() {
   showScreen('home');
+  document.dispatchEvent(new CustomEvent('mm:home'));
 }

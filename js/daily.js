@@ -4,7 +4,7 @@ import { startGame } from './game-screen.js';
 import { showResults } from './results.js';
 import { xpForResult } from './progress.js';
 import { addXp } from './progress.js';
-import { icon } from './ui.js';
+import { icon, showScreen, goHome } from './ui.js';
 
 export function todaySeed() {
   const today = new Date();
@@ -73,7 +73,10 @@ export function playDaily() {
     layoutId: 'turtle',
     seed: todaySeed(),
     difficulty: 'normal',
+    symbolSetId: state.settings.symbolSet[rulesetId],
+    customMap: state.settings.customMaps[rulesetId],
     onFinish: (result) => {
+      if (result.quit) { goHome(); return; }
       if (result.won) {
         updateState((s) => {
           const today = new Date();
@@ -81,12 +84,14 @@ export function playDaily() {
           
           // Update results
           if (!s.daily.results) s.daily.results = {};
-          if (s.daily.results[todayStr] === undefined || result.base > s.daily.results[todayStr]) {
-            s.daily.results[todayStr] = result.base;
+          if (s.daily.results[todayStr] === undefined || result.total > s.daily.results[todayStr]) {
+            s.daily.results[todayStr] = result.total;
           }
           
           // Update streak
-          if (!s.daily.lastDate) {
+          if (s.daily.lastDate === todayStr) {
+            // already played today: streak unchanged
+          } else if (!s.daily.lastDate) {
             s.daily.streak = 1;
           } else {
             const lastDate = new Date(s.daily.lastDate);
@@ -110,25 +115,18 @@ export function playDaily() {
         addXp(xp);
         
         showResults({
-          container: document.getElementById('screen-game'),
+          container: document.body,
           result,
           rulesetName: rulesetId,
           onAgain: () => {
             playDaily();
           },
-          onHome: () => {
-            // Return to home screen
-            const homeScreen = document.getElementById('screen-home');
-            homeScreen.style.display = 'block';
-            document.getElementById('screen-daily').style.display = 'none';
-          }
+          onHome: goHome
         });
       } else {
-        // Not won - just return to home
-        const homeScreen = document.getElementById('screen-home');
-        homeScreen.style.display = 'block';
-        document.getElementById('screen-daily').style.display = 'none';
+        goHome();
       }
     }
   });
+  showScreen('game');
 }

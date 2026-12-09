@@ -3,8 +3,6 @@ import { startGame } from './game-screen.js';
 import { loadState, updateState } from './storage.js';
 import { addXp, xpForResult } from './progress.js';
 
-let raceInterval = null;
-
 export function initRaces() {
   const racesScreen = document.getElementById('screen-races');
   
@@ -50,76 +48,58 @@ export function initRaces() {
   });
 }
 
+// A timed race: clear as many pairs as possible before the clock runs out.
+// Each board is a normal game whose countdown is the time left; when a board is cleared a new deal starts.
 function startRace(seconds) {
   const state = loadState();
   const variation = state.settings.variation;
-  
+  const endAt = Date.now() + seconds * 1000;
   let totalPairs = 0;
-  let gameStarted = false;
-  
-  function raceHook(result) {
-    if (result.won && !gameStarted) {
-      // First board cleared, start the race
-      gameStarted = true;
-      
-      // Clear any existing interval
-      if (raceInterval) {
-        clearInterval(raceInterval);
-      }
-      
-      // Start race timer
-      let timeLeft = seconds;
-      raceInterval = setInterval(() => {
-        timeLeft--;
-        if (timeLeft <= 0) {
-          clearInterval(raceInterval);
-          
-          // Store best score
-          updateState((state) => {
-            const currentBest = state.races[variation][seconds] || 0;
-            state.races[variation][seconds] = Math.max(currentBest, totalPairs);
-          });
-          
-          // Award XP
-          const xpGain = xpForResult({won: true, baseScore: totalPairs * 100, mode: 'race'});
-          addXp(xpGain);
-          
-          toast(`Race complete! Pairs cleared: ${totalPairs}`);
-        }
-      }, 1000);
-    } else if (result.won && gameStarted) {
-      // Board cleared during race, continue
-      totalPairs += result.game.history.length;
-      
-      // Start next board
-      startGame({
-        rulesetId: variation,
-        layoutId: 'easy-rows',
-        seed: Date.now(),
-        difficulty: 'normal',
-        symbolSetId: state.settings.symbolSet[variation],
-        customMap: state.settings.customMaps[variation],
-        timeLimit: seconds,
-        onFinish: raceHook
-      });
-    } else if (result.quit) {
-      // Race was quit, clear interval
-      if (raceInterval) {
-        clearInterval(raceInterval);
-      }
-    }
+
+  function finishRace() {
+    let best = 0;
+    updateState((s) => {
+      const prev = s.races[variation][seconds] || 0;
+      best = Math.max(prev, totalPairs);
+      s.races[variation][seconds] = best;
+    });
+    const xpInfo = addXp(xpForResult({ won: true, baseScore: totalPairs * 100, mode: 'race' }));
+    if (xpInfo && xpInfo.rankedUp) toast(`Rank up: ${xpInfo.rank}!`);
+    document.dispatchEvent(new CustomEvent('mm:home'));
+    const overlay = el('div', { class: 'overlay', id: 'race-result' },
+      el('div', { class: 'card' }, [
+        el('h2', {}, 'Race complete!'),
+        el('p', {}, `Pairs cleared: ${totalPairs}`),
+        el('p', {}, `Best for this race: ${best}`),
+        el('div', { class: 'buttons' }, [
+          el('button', { class: 'btn primary', type: 'button', onclick: () => { overlay.remove(); startRace(seconds); } }, 'Race again'),
+          el('button', { class: 'btn', type: 'button', onclick: () => { overlay.remove(); initRaces(); showScreen('races'); } }, 'Done')
+        ])
+      ]));
+    document.body.appendChild(overlay);
   }
-  
-  startGame({
-    rulesetId: variation,
-    layoutId: 'easy-rows',
-    seed: Date.now(),
-    difficulty: 'normal',
-    symbolSetId: state.settings.symbolSet[variation],
-    customMap: state.settings.customMaps[variation],
-    timeLimit: seconds,
-    onFinish: raceHook
-  });
+
+  function nextBoard() {
+    const remaining = Math.ceil((endAt - Date.now()) / 1000);
+    if (remaining <= 0) { finishRace(); return; }
+    const st = loadState();
+    startGame({
+      rulesetId: variation,
+      layoutId: 'easy-rows',
+      seed: Date.now(),
+      difficulty: 'easy',
+      symbolSetId: st.settings.symbolSet[variation],
+      customMap: st.settings.customMaps[variation],
+      timeLimit: remaining,
+      onFinish: (result) => {
+        if (result.quit) { initRaces(); showScreen('races'); return; }
+        totalPairs += result.game.pairsRemoved || 0;
+        if (result.timeUp) finishRace(); else nextBoard();
+      }
+    });
+    showScreen('game');
+  }
+  nextBoard();
 }
 
 function startChallenge(challenge) {

@@ -34,7 +34,7 @@ export function xpProgress(xp) {
   const currentRank = currentRankIndex === -1 ? RANKS[RANKS.length - 1] : RANKS[currentRankIndex - 1];
   const nextRank = currentRankIndex === -1 ? null : RANKS[currentRankIndex];
   
-  let pct = 0;
+  let pct = 100; // Mythic (no next rank) shows a full bar
   if (nextRank) {
     const currentXp = currentRank.xp;
     const needed = nextRank.xp - currentXp;
@@ -51,19 +51,21 @@ export function xpProgress(xp) {
   };
 }
 
+// updateState ignores the return value of its callback, so capture the result in a local.
 export function addXp(amount) {
-  return updateState((state) => {
+  let info = null;
+  updateState((state) => {
     const previousRank = state.profile.rank;
     state.profile.xp += amount;
     state.profile.rank = rankForXp(state.profile.xp);
-    
-    return {
+    info = {
       xp: state.profile.xp,
       rank: state.profile.rank,
       rankedUp: previousRank !== state.profile.rank,
       previousRank
     };
   });
+  return info;
 }
 
 export function renderRankBar(container) {
@@ -71,11 +73,13 @@ export function renderRankBar(container) {
   const progress = xpProgress(state.profile.xp);
   
   container.innerHTML = `
-    <div class="xpbar">
+    <div class="rankbar">
       <img class="rank-badge" src="${rankBadgeSrc(progress.rank)}" alt="" aria-hidden="true">
-      <div class="xpfill" style="width: ${progress.pct}%"></div>
+      <div class="xpbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress.pct}" aria-label="XP progress">
+        <div class="xpfill" style="width: ${progress.pct}%"></div>
+      </div>
     </div>
-    <p>${progress.rank} - ${state.profile.xp} / ${progress.next ? progress.next : 'Max'}</p>
+    <p>${progress.rank} - ${state.profile.xp} XP${progress.next ? ' (next: ' + progress.next + ')' : ' (max rank)'}</p>
   `;
 }
 

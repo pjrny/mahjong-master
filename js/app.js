@@ -9,6 +9,8 @@ import { showGuide } from './guide.js';
 import { RULESETS } from './rulesets.js';
 import { loadState } from './storage.js';
 
+const MENU_ICONS = { game: 'continue', races: 'time', daily: 'daily', stats: 'profile', guide: 'hint', settings: 'settings' };
+
 export function refreshHome() {
   const homeScreen = document.getElementById('screen-home');
   const homeMenu = document.getElementById('home-menu');
@@ -71,7 +73,6 @@ export function refreshHome() {
       onclick: () => {
         if (item.id === 'game') {
           playNew();
-          showScreen(item.id);
         } else {
           // Initialize the screen before showing it
           switch(item.id) {
@@ -94,7 +95,7 @@ export function refreshHome() {
           showScreen(item.id);
         }
       }
-    }, [icon(item.id, item.label), item.label]);
+    }, [icon(MENU_ICONS[item.id]), item.label]);
     
     // Add aria-label to button for accessibility
     button.setAttribute('aria-label', item.label);
@@ -121,11 +122,10 @@ document.addEventListener('DOMContentLoaded', () => {
   // Apply animation setting at startup
   applyAnimationSetting();
   
-  // Show guide for first-time users
-  showGuide({ force: false });
-  
-  // Initial refresh
+  // Initial refresh, then show the home screen (or the first-run guide on top of it)
   refreshHome();
+  showScreen('home');
+  showGuide({ force: false });
   
   // Listen for home refresh events
   document.addEventListener('mm:home', () => {

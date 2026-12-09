@@ -1,4 +1,4 @@
-import { showScreen } from './ui.js';
+import { showScreen, goHome } from './ui.js';
 import { loadState, updateState } from './storage.js';
 
 const slides = [
@@ -46,189 +46,89 @@ const slides = [
   }
 ];
 
-export function showGuide({ force = false }) {
-  const state = loadState();
-  
-  if (!force && state.settings.guideSeen) {
-    return;
-  }
+export function showGuide({ force = false } = {}) {
+  if (!force && loadState().settings.guideSeen) return false;
 
   const screen = document.getElementById('screen-guide');
-  screen.innerHTML = '';
-  
-  let currentSlide = 0;
-  
-  const slideElement = document.createElement('div');
-  slideElement.className = 'slide';
-  
-  const titleElement = document.createElement('h2');
-  titleElement.textContent = slides[0].title;
-  
-  // Add howto image
-  const imgElement = document.createElement('img');
-  imgElement.className = 'howto-img';
-  imgElement.src = `./assets/ui/howto-${currentSlide + 1}.svg`;
-  imgElement.alt = '';
-  imgElement.setAttribute('aria-hidden', 'true');
-  
-  const contentElement = document.createElement('div');
-  contentElement.className = 'content';
-  
-  slides[0].content.forEach(line => {
-    const p = document.createElement('p');
-    p.textContent = line;
-    contentElement.appendChild(p);
-  });
-  
-  slideElement.appendChild(imgElement);
-  slideElement.appendChild(titleElement);
-  slideElement.appendChild(contentElement);
-  
-  const dotsContainer = document.createElement('div');
-  dotsContainer.className = 'dots';
-  dotsContainer.setAttribute('aria-hidden', 'true');
-  
-  slides.forEach((_, index) => {
-    const dot = document.createElement('span');
-    dot.className = 'dot';
-    if (index === 0) dot.classList.add('active');
-    dotsContainer.appendChild(dot);
-  });
-  
-  slideElement.appendChild(dotsContainer);
-  
-  const buttonsContainer = document.createElement('div');
-  buttonsContainer.className = 'buttons';
-  
-  const backButton = document.createElement('button');
-  backButton.className = 'btn';
-  backButton.textContent = 'Back';
-  backButton.onclick = () => {
-    if (currentSlide > 0) {
-      currentSlide--;
-      updateSlide();
-    }
-  };
-  
-  const nextButton = document.createElement('button');
-  nextButton.className = 'btn primary';
-  nextButton.textContent = 'Next';
-  nextButton.onclick = () => {
-    if (currentSlide < slides.length - 1) {
-      currentSlide++;
-      updateSlide();
-    } else {
-      // Last slide
-      const checkbox = document.getElementById('guide-checkbox');
-      if (checkbox.checked) {
-        updateState(state => {
-          state.settings.guideSeen = true;
-        });
-      }
-      showScreen('home');
-    }
-  };
-  
-  buttonsContainer.appendChild(backButton);
-  buttonsContainer.appendChild(nextButton);
-  
-  slideElement.appendChild(buttonsContainer);
-  
-  // Add checkbox and start button for last slide
-  const lastSlideCheckbox = document.createElement('div');
-  lastSlideCheckbox.className = 'checkbox-container';
-  lastSlideCheckbox.innerHTML = `
-    <label>
-      <input type="checkbox" id="guide-checkbox" checked> 
-      Do not show this again
-    </label>
-  `;
-  
-  if (currentSlide === slides.length - 1) {
-    slideElement.appendChild(lastSlideCheckbox);
-    
-    const startButton = document.createElement('button');
-    startButton.className = 'btn primary';
-    startButton.textContent = 'Start playing';
-    startButton.onclick = () => {
-      const checkbox = document.getElementById('guide-checkbox');
-      if (checkbox.checked) {
-        updateState(state => {
-          state.settings.guideSeen = true;
-        });
-      }
-      showScreen('home');
-    };
-    
-    slideElement.appendChild(startButton);
+  let body = screen.querySelector('.guide-body');
+  if (!body) {
+    body = document.createElement('div');
+    body.className = 'guide-body';
+    screen.insertBefore(body, screen.firstChild);
   }
-  
-  screen.appendChild(slideElement);
-  
-  function updateSlide() {
-    // Update title and content
-    titleElement.textContent = slides[currentSlide].title;
-    
-    // Update image src
-    imgElement.src = `./assets/ui/howto-${currentSlide + 1}.svg`;
-    
-    // Clear content
-    contentElement.innerHTML = '';
-    
-    // Add new content
-    slides[currentSlide].content.forEach(line => {
+  let index = 0;
+
+  function finishGuide() {
+    const box = body.querySelector('#guide-checkbox');
+    if (box && box.checked) {
+      updateState((state) => { state.settings.guideSeen = true; });
+    }
+    goHome();
+  }
+
+  function draw() {
+    const slide = slides[index];
+    const last = index === slides.length - 1;
+    body.innerHTML = '';
+    const wrap = document.createElement('div');
+    wrap.className = 'slide';
+
+    const img = document.createElement('img');
+    img.className = 'howto-img';
+    img.src = `./assets/ui/howto-${index + 1}.svg`;
+    img.alt = '';
+    img.setAttribute('aria-hidden', 'true');
+
+    const h = document.createElement('h2');
+    h.textContent = slide.title;
+
+    const content = document.createElement('div');
+    content.className = 'content';
+    slide.content.forEach((line) => {
       const p = document.createElement('p');
       p.textContent = line;
-      contentElement.appendChild(p);
+      content.appendChild(p);
     });
-    
-    // Update dots
-    const dots = dotsContainer.querySelectorAll('.dot');
-    dots.forEach((dot, index) => {
-      if (index === currentSlide) {
-        dot.classList.add('active');
-      } else {
-        dot.classList.remove('active');
-      }
+
+    const dots = document.createElement('div');
+    dots.className = 'dots';
+    dots.setAttribute('aria-hidden', 'true');
+    slides.forEach((_, i) => {
+      const d = document.createElement('span');
+      d.className = 'dot' + (i === index ? ' active' : '');
+      dots.appendChild(d);
     });
-    
-    // Update button text and visibility
-    backButton.style.display = currentSlide === 0 ? 'none' : 'block';
-    nextButton.textContent = currentSlide === slides.length - 1 ? 'Start playing' : 'Next';
-    
-    // Handle last slide checkbox
-    if (currentSlide === slides.length - 1) {
-      if (!lastSlideCheckbox.parentNode) {
-        slideElement.appendChild(lastSlideCheckbox);
-        
-        const startButton = document.createElement('button');
-        startButton.className = 'btn primary';
-        startButton.textContent = 'Start playing';
-        startButton.onclick = () => {
-          const checkbox = document.getElementById('guide-checkbox');
-          if (checkbox.checked) {
-            updateState(state => {
-              state.settings.guideSeen = true;
-            });
-          }
-          showScreen('home');
-        };
-        
-        slideElement.appendChild(startButton);
-      }
-    } else {
-      // Remove checkbox and start button if they exist
-      const existingCheckbox = slideElement.querySelector('.checkbox-container');
-      if (existingCheckbox) {
-        existingCheckbox.remove();
-      }
-      
-      const existingStartButton = slideElement.querySelector('.btn.primary:not(.btn)');
-      if (existingStartButton && existingStartButton.textContent === 'Start playing') {
-        existingStartButton.remove();
-      }
+
+    wrap.append(img, h, content, dots);
+
+    if (last) {
+      const label = document.createElement('div');
+      label.className = 'checkbox-container';
+      label.innerHTML = '<label><input type="checkbox" id="guide-checkbox" checked> Do not show this again</label>';
+      wrap.appendChild(label);
     }
+
+    const buttons = document.createElement('div');
+    buttons.className = 'buttons';
+    if (index > 0) {
+      const back = document.createElement('button');
+      back.type = 'button';
+      back.className = 'btn';
+      back.textContent = 'Previous';
+      back.addEventListener('click', () => { index--; draw(); });
+      buttons.appendChild(back);
+    }
+    const next = document.createElement('button');
+    next.type = 'button';
+    next.className = 'btn primary';
+    next.textContent = last ? 'Start playing' : 'Next';
+    next.addEventListener('click', () => { if (last) finishGuide(); else { index++; draw(); } });
+    buttons.appendChild(next);
+    wrap.appendChild(buttons);
+    body.appendChild(wrap);
   }
-  
+
+  draw();
   showScreen('guide');
+  return true;
 }

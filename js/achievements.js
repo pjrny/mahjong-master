@@ -1,4 +1,3 @@
-import { getLayout } from './layouts.js';
 import { loadState } from './storage.js';
 
 export const ACHIEVEMENTS = [
@@ -81,8 +80,7 @@ function isUnderTime(result, limitSeconds) {
 }
 
 function isTurtleLayout(result) {
-  const layout = getLayout(result.game.layoutId);
-  return layout && layout.level === 'turtle';
+  return result.game.layoutId === 'turtle';
 }
 
 function isAmericanCardCompleted(result) {

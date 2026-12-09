@@ -377,3 +377,34 @@ body {
 .timer { display: flex; align-items: center; gap: 6px; }
 .timer .icon { width: 20px; height: 20px; flex: none; }
 .timer.warn, .timer.urgent { color: #B26A00; }
+
+/* ---- manager layout fixes (phone portrait 360-430px) ---- */
+html, body { height: 100%; }
+body { height: 100dvh; overflow: hidden; }
+#app { height: 100%; overflow-y: auto; overflow-x: hidden; padding: 12px; -webkit-overflow-scrolling: touch; }
+.screen { max-width: 520px; margin: 0 auto; }
+.screen h1 { text-align: center; margin: 8px 0; font-size: 26px; color: var(--jade-dark); }
+.screen h2 { color: var(--jade-dark); }
+#screen-game:not([hidden]) { display: flex; flex-direction: column; height: 100%; max-width: none; margin: 0; }
+.topbar { position: static; border-radius: 12px; padding: 10px 14px; color: #fff; font-weight: 600; gap: 8px; }
+.topbar .icon { color: #fff; }
+.timer.warn, .timer.urgent { color: #FFC04D; }
+.board-container { flex: 1 1 auto; position: relative; min-height: 0; margin: 8px 0; }
+.bottombar { display: flex; gap: 6px; }
+.bottombar .btn { flex: 1; margin: 0; padding: 6px 4px; font-size: 13px; min-height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+.bottombar .btn .icon { margin: 0; width: 22px; height: 22px; }
+.rankbar { display: flex; align-items: center; gap: 10px; }
+.rankbar .xpbar { flex: 1; margin: 0; }
+.dot { background-color: rgba(26, 26, 26, 0.2); }
+.dot.active { background-color: var(--gold); }
+.home-hero { max-height: 150px; object-fit: contain; }
+.season-banner { height: 40px; border-radius: 12px; margin: 8px 0; }
+.slide { height: auto; padding: 8px 12px; }
+.back-button { margin-top: 16px; }
+.back-button .icon { margin-right: 6px; }
+.tile { padding: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.tile .tile-text, .tile .tile-emoji, .tile .tile-custom { font-size: clamp(9px, calc(var(--tw, 40px) * 0.6), 28px); }
+.tile .tile-custom { font-size: clamp(7px, calc(var(--tw, 40px) * 0.34), 16px); }
+.tile .tile-text { font-weight: 800; }
+.tile.selected { box-shadow: 0 0 0 2px var(--gold), 0 2px 4px rgba(0,0,0,.2); }
+.overlay .card { max-height: 90vh; overflow-y: auto; }
