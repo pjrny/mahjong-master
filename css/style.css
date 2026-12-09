@@ -427,3 +427,7 @@ body { height: 100dvh; overflow: hidden; }
 /* timer: warn = amber, urgent = red (pulse comes from board.css) */
 .timer.urgent { color: #FF7A6B; font-weight: 700; }
 .screen .topbar h1 { color: #fff; margin: 0; font-size: 1.25rem; }
+
+/* scrollable board: wide boards pan inside the container; taps still reach tiles */
+.board-container { display: flex; overflow: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y; scrollbar-width: thin; padding: 4px; box-sizing: border-box; }
+.bottombar .btn[aria-pressed="true"] { border-color: var(--gold, #E2A92B); }

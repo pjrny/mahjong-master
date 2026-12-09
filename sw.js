@@ -1,4 +1,4 @@
-const CACHE = 'mahjong-master-v3'; // bump the version whenever any cached file changes
+const CACHE = 'mahjong-master-v4'; // bump the version whenever any cached file changes
 const SHELL = ['./', 'index.html', 'manifest.json', 'css/style.css', 'css/board.css', 'js/app.js', 'js/ui.js', 'js/storage.js', 'js/rng.js', 'js/tiles.js', 'js/symbols.js', 'js/layouts.js', 'js/deal.js', 'js/engine.js', 'js/rulesets.js', 'js/score.js', 'js/render.js', 'js/tile-render.js', 'js/game-screen.js', 'js/results.js', 'js/play.js', 'js/cards.js', 'js/guide.js', 'js/progress.js', 'js/races.js', 'js/achievements.js', 'js/daily.js', 'js/stats.js', 'js/settings.js', 'js/settings-symbols.js', 'js/settings-data.js'];
 const ASSETS = [
   'assets/icons/icon-192.png',

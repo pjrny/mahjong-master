@@ -50,7 +50,7 @@ export function isFree(game, tile) {
   let hasRight = false;
   
   for (const otherTile of game.tiles) {
-    if (!otherTile.removed && otherTile.z === tile.z && otherTile.y === tile.y) {
+    if (!otherTile.removed && otherTile.z === tile.z && Math.abs(otherTile.y - tile.y) < 2) {
       if (otherTile.x === tile.x - 2) {
         hasLeft = true;
       } else if (otherTile.x === tile.x + 2) {

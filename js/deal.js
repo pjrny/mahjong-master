@@ -24,7 +24,7 @@ export function isFreePos(placed, p) {
   let hasRight = false;
   
   for (const tile of placed) {
-    if (tile.z === p.z && tile.y === p.y) {
+    if (tile.z === p.z && Math.abs(tile.y - p.y) < 2) {
       if (tile.x === p.x - 2) {
         hasLeft = true;
       } else if (tile.x === p.x + 2) {

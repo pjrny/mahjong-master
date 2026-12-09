@@ -1,6 +1,6 @@
 import { createGame, removePair, undo, findHint, shuffleRemaining, getStatus, hintsAllowed, undoAllowed, isFree, canMatch } from './engine.js';
 import { setupRuleset, onPairRemoved } from './rulesets.js';
-import { renderBoard } from './render.js';
+import { renderBoard, getZoom, setZoom } from './render.js';
 import { computeScore, formatTime } from './score.js';
 import { mulberry32 } from './rng.js';
 import { toast, icon } from './ui.js';
@@ -61,6 +61,9 @@ export function startGame(opts) {
   const bottomBar = document.createElement('div');
   bottomBar.className = 'bottombar';
 
+  let zoom = getZoom();
+  let zoomButton = null;
+
   function finish(extra) {
     if (finished) return;
     finished = true;
@@ -98,6 +101,9 @@ export function startGame(opts) {
       selectedUid = null;
       hintUids = [hint[0].uid, hint[1].uid];
       render();
+      // the hinted pair may be off-screen on a zoomed board: pan to it
+      const hinted = boardContainer.querySelector('.tile.hint');
+      if (hinted && hinted.scrollIntoView) hinted.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
     }),
     button('Shuffle', 'shuffle', () => {
       if (finished) return;
@@ -106,6 +112,12 @@ export function startGame(opts) {
       render();
       const b = boardContainer.querySelector('.board');
       if (b) { b.classList.add('shuffling'); setTimeout(() => b.classList.remove('shuffling'), 250); }
+    }),
+    zoomButton = button('Zoom', 'zoom', () => {
+      zoom = zoom === 'large' ? 'fit' : 'large';
+      setZoom(zoom);
+      zoomButton.setAttribute('aria-pressed', String(zoom === 'large'));
+      render({ recenter: true });
     }),
     button('Menu', 'home', () => {
       if (finished) return;
@@ -117,6 +129,8 @@ export function startGame(opts) {
       });
     })
   );
+  zoomButton.setAttribute('aria-pressed', String(zoom === 'large'));
+  zoomButton.setAttribute('aria-label', 'Zoom: toggle large tiles');
   screen.append(topBar, boardContainer, bottomBar);
 
   // --- timer (61a icon, 61b css classes, 61c countdown) ---
@@ -147,6 +161,8 @@ export function startGame(opts) {
       noHints: opts.difficulty === 'expert',
       selectedUid,
       hintUids,
+      zoom,
+      recenter: !!extra.recenter,
       anim: extra.anim || null,
       onTileClick
     });

@@ -49,10 +49,10 @@ function buildTurtleLayout() {
     [7, 0, 11]
   ]);
   
-  // Add 3 extra z0 tiles
-  positions.push({ x: -2, y: 14, z: 0 });
-  positions.push({ x: 24, y: 14, z: 0 });
-  positions.push({ x: 26, y: 14, z: 0 });
+  // 3 extra z0 tiles: one left end tile and two right end tiles, centred between rows 3 and 4 (y=7)
+  positions.push({ x: -2, y: 7, z: 0 });
+  positions.push({ x: 24, y: 7, z: 0 });
+  positions.push({ x: 26, y: 7, z: 0 });
   
   // z1
   for (let row = 1; row <= 6; row++) {
@@ -76,7 +76,7 @@ function buildTurtleLayout() {
   }
   
   // z4
-  positions.push({ x: 22, y: 14, z: 4 });
+  positions.push({ x: 11, y: 7, z: 4 }); // top tile sits centred over the four z3 tiles
   
   return positions;
 }
