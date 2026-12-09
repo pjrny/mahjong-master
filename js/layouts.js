@@ -221,10 +221,6 @@ export function isLayoutValid(positions) {
   return true;
 }
 
-export function getLayout(id) {
-  return LAYOUTS.find(layout => layout.id === id) || LAYOUTS[0];
-}
-
 export function trimLayout(positions, n) {
   if (positions.length <= n) {
     return [...positions];
